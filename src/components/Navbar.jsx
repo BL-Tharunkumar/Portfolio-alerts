@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const Navbar = ({ userName = 'GUNJAN.SHARMA', onLogout }) => {
+const Navbar = ({ userName = 'User', onLogout }) => {
   const [showDropdown, setShowDropdown] = useState(false);
   const navigate = useNavigate();
 

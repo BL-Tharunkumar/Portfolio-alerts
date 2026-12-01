@@ -1,94 +1,111 @@
 import React, { useState, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import Navbar from './components/Navbar';
-import UploadScreen from './components/UploadScreen';
-import StockTicker from './components/StockTicker';
-import Signup from './components/Signup';
 import Login from './components/Login';
-import './styles/UploadScreen.css';
+import Signup from './components/Signup';
+import Home from './components/Home';
+import MyPortfolio from './components/MyPortfolio';
+import ProfileSettings from './components/ProfileSettings';
 import './styles/Auth.css';
+import './styles/Dashboard.css';
 
-// Protected Route Guard: Only allows access to portfolio if token is present
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem('token');
-  if (!token) {
-    // If not logged in, redirect to login page
-    return <Navigate to="/login" replace />;
-  }
+  if (!token) return <Navigate to="/login" replace />;
   return children;
 };
 
-function App() {
-  const [userName, setUserName] = useState('User');
-  const [token, setToken] = useState(() => localStorage.getItem('token'));
+// Demo holdings loaded on first visit
+const INITIAL_HOLDINGS = [
+  {
+    id: 1,
+    company:   'Bharti Airtel',
+    ticker:    'BHARTIARTL',
+    quantity:  14,
+    buyPrice:  2000.00,
+    livePrice: 2025.28,
+  },
+];
 
-  // Restore session from localStorage if token exists
+// Lightweight JWT decoder (no library needed)
+const decodeJWT = (token) => {
+  try {
+    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(base64));
+  } catch {
+    return null;
+  }
+};
+
+function App() {
+  const [userName,  setUserName]  = useState('User');
+  const [userEmail, setUserEmail] = useState('');
+  const [token,     setToken]     = useState(() => localStorage.getItem('token'));
+  const [holdings,  setHoldings]  = useState(INITIAL_HOLDINGS);
+
   useEffect(() => {
     const savedToken = localStorage.getItem('token');
-    const savedName = localStorage.getItem('userName');
+    const savedName  = localStorage.getItem('userName');
+    const savedEmail = localStorage.getItem('userEmail');
     if (savedToken) {
       setToken(savedToken);
       if (savedName) setUserName(savedName.toUpperCase());
+      if (savedEmail) {
+        setUserEmail(savedEmail);
+      } else {
+        // Try to get email from JWT
+        const decoded = decodeJWT(savedToken);
+        if (decoded?.sub || decoded?.email) {
+          setUserEmail(decoded.email || decoded.sub || '');
+        }
+      }
     }
   }, []);
 
   const handleUserLogin = (name, authToken) => {
-    if (name) setUserName(name.toUpperCase());
-    if (authToken) setToken(authToken);
+    if (name)      setUserName(name.toUpperCase());
+    if (authToken) {
+      setToken(authToken);
+      const decoded = decodeJWT(authToken);
+      if (decoded) setUserEmail(decoded.email || decoded.sub || '');
+    }
+  };
+
+  const handleProfileUpdate = ({ name, email }) => {
+    if (name)  setUserName(name.toUpperCase());
+    if (email !== undefined) setUserEmail(email);
   };
 
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('userName');
+    localStorage.removeItem('userEmail');
     setToken(null);
     setUserName('User');
+    setUserEmail('');
   };
 
+  const dashProps = { userName, userEmail, onLogout: handleLogout, holdings, setHoldings };
+
   return (
-    <div className="min-vh-100 d-flex flex-column">
-      <Routes>
-        {/* Default route */}
-        <Route
-          path="/"
-          element={
-            localStorage.getItem('token') ? (
-              <Navigate to="/portfolio" replace />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
+    <Routes>
+      {/* Root redirect */}
+      <Route path="/" element={<Navigate to={token ? '/home' : '/login'} replace />} />
 
-        {/* Login page: accessible anytime by typing /login or pressing Back button */}
-        <Route
-          path="/login"
-          element={<Login onUserLogin={handleUserLogin} />}
-        />
+      {/* Auth pages */}
+      <Route path="/login"  element={<Login  onUserLogin={handleUserLogin} />} />
+      <Route path="/signup" element={<Signup onUserLogin={handleUserLogin} />} />
 
-        {/* Signup page: accessible anytime by typing /signup */}
-        <Route
-          path="/signup"
-          element={<Signup onUserLogin={handleUserLogin} />}
-        />
+      {/* Dashboard pages */}
+      <Route path="/home"         element={<ProtectedRoute><Home            {...dashProps} /></ProtectedRoute>} />
+      <Route path="/my-portfolio" element={<ProtectedRoute><MyPortfolio     {...dashProps} /></ProtectedRoute>} />
+      <Route path="/profile"      element={<ProtectedRoute><ProfileSettings {...dashProps} onProfileUpdate={handleProfileUpdate} /></ProtectedRoute>} />
 
-        {/* Protected Portfolio: requires valid credentials */}
-        <Route
-          path="/portfolio"
-          element={
-            <ProtectedRoute>
-              <div className="portfolio-page-wrapper">
-                <Navbar userName={userName} onLogout={handleLogout} />
-                <UploadScreen token={token} />
-                <StockTicker />
-              </div>
-            </ProtectedRoute>
-          }
-        />
+      {/* Old /portfolio redirect */}
+      <Route path="/portfolio" element={<Navigate to="/home" replace />} />
 
-        {/* Wildcard fallback to login */}
-        <Route path="*" element={<Navigate to="/login" replace />} />
-      </Routes>
-    </div>
+      {/* Fallback */}
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
   );
 }
 

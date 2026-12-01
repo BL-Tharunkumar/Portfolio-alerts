@@ -2,17 +2,10 @@
    New Split-Screen Modern Authentication Styling
    ======================================================== */
 
+/* Auth pages manage their own overflow via JS useEffect in components */
 html, body {
   margin: 0;
   padding: 0;
-  overflow: hidden;
-  height: 100%;
-  width: 100%;
-}
-
-#root {
-  height: 100%;
-  overflow: hidden;
 }
 
 .auth-split-layout {
@@ -177,6 +170,44 @@ html, body {
   outline: none;
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrapper .auth-modern-input {
+  padding-right: 2.6rem;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 0.75rem;
+  background: transparent;
+  border: none;
+  padding: 0.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.password-toggle-btn:hover:not(:disabled) {
+  color: #111827;
+}
+
+.password-toggle-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  border-radius: 4px;
+}
+
+.password-toggle-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* Primary Action Button (Blue with Arrow) */

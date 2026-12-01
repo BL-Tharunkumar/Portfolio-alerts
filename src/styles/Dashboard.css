@@ -1,0 +1,892 @@
+/* ============================================================
+   Dashboard Layout — Portfolio Alerts
+   ============================================================ */
+
+html, body, #root {
+  overflow: visible !important;
+  height: auto !important;
+}
+
+/* ---- Layout ---- */
+.dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f1f4f9;
+}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: #0f1b35;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  z-index: 100;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.sidebar::-webkit-scrollbar { display: none; }
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.sidebar-logo {
+  width: 36px;
+  height: 36px;
+  background: #1d4ed8;
+  border-radius: 8px;
+  color: white;
+  font-weight: 800;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar-brand-name {
+  color: white;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.1;
+}
+
+.sidebar-workspace-label {
+  color: rgba(255,255,255,0.35);
+  font-size: 0.63rem;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  padding: 18px 16px 8px;
+  text-transform: uppercase;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 8px;
+  flex: 1;
+}
+
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255,255,255,0.55);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 0.83rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.sidebar-nav-item:hover {
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.9);
+}
+
+.sidebar-nav-item.active {
+  background: rgba(255,255,255,0.12);
+  color: white;
+  font-weight: 600;
+}
+
+.sidebar-nav-icon {
+  width: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar-footer {
+  padding: 12px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  margin-top: auto;
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.sidebar-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #1d4ed8;
+  color: white;
+  font-weight: 700;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar-username {
+  color: white;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-useremail {
+  color: rgba(255,255,255,0.4);
+  font-size: 0.65rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-logout-btn {
+  width: 100%;
+  background: rgba(255,255,255,0.08);
+  border: none;
+  border-radius: 7px;
+  color: rgba(255,255,255,0.75);
+  font-size: 0.78rem;
+  padding: 7px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.15s;
+  font-family: inherit;
+}
+
+.sidebar-logout-btn:hover {
+  background: rgba(255,255,255,0.15);
+  color: white;
+}
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+.dashboard-main {
+  margin-left: 220px;
+  flex: 1;
+  min-height: 100vh;
+  background: #f1f4f9;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Top Bar ---- */
+.dashboard-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 28px;
+  background: white;
+  border-bottom: 1px solid #e8edf4;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.dashboard-breadcrumb {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+.dashboard-breadcrumb span {
+  color: #374151;
+  font-weight: 500;
+}
+
+.market-feed-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #16a34a;
+  font-weight: 500;
+}
+
+.market-feed-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+  animation: pulse-dot 1.6s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+.btn-add-stock {
+  background: #1d4ed8;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.15s;
+  font-family: inherit;
+}
+.btn-add-stock:hover { background: #1e40af; }
+
+/* ---- Page Content ---- */
+.dashboard-content {
+  padding: 24px 28px;
+  flex: 1;
+}
+
+.page-heading {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 20px 0;
+}
+
+/* ============================================================
+   HOME PAGE
+   ============================================================ */
+
+/* Market Stock Ticker Cards */
+.market-ticker-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 20px;
+  scrollbar-width: none;
+}
+.market-ticker-row::-webkit-scrollbar { display: none; }
+
+.market-ticker-card {
+  background: white;
+  border-radius: 10px;
+  padding: 12px 16px;
+  min-width: 148px;
+  flex-shrink: 0;
+  border: 1px solid #e8edf4;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.market-ticker-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+
+.tc-symbol {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: 0.3px;
+}
+.tc-company {
+  font-size: 0.65rem;
+  color: #94a3b8;
+  margin: 2px 0 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+.tc-price {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+.tc-up   { font-size: 0.7rem; font-weight: 600; color: #16a34a; }
+.tc-down { font-size: 0.7rem; font-weight: 600; color: #dc2626; }
+
+/* Stat Cards Row */
+.stat-cards-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 12px;
+  padding: 18px 20px;
+  border: 1px solid #e8edf4;
+  position: relative;
+}
+.stat-card-label {
+  font-size: 0.7rem;
+  color: #6b7280;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+}
+.stat-card-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+  line-height: 1.1;
+}
+.stat-card-value.is-loss { color: #dc2626; }
+.stat-card-sub {
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
+
+/* Chart + Summary Side by Side */
+.chart-summary-row {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.chart-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid #e8edf4;
+}
+.chart-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+.chart-title { font-size: 0.92rem; font-weight: 700; color: #0f172a; }
+.chart-sub   { font-size: 0.7rem; color: #94a3b8; margin-bottom: 12px; }
+
+.live-badge {
+  font-size: 0.68rem;
+  color: #16a34a;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.summary-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid #e8edf4;
+}
+.summary-title { font-size: 0.92rem; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
+.summary-sub   { font-size: 0.7rem; color: #94a3b8; margin-bottom: 16px; }
+
+.sum-stock-row  { margin-bottom: 12px; }
+.sum-stock-name {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #374151;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+.sum-stock-val { font-weight: 700; color: #0f172a; }
+.sum-bar-bg {
+  height: 5px;
+  background: #f1f5f9;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.sum-bar-fill {
+  height: 100%;
+  background: #1d4ed8;
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+/* Holdings section */
+.holdings-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px 24px;
+  border: 1px solid #e8edf4;
+}
+.holdings-card-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-title { font-size: 0.92rem; font-weight: 700; color: #0f172a; }
+.section-sub   { font-size: 0.7rem; color: #94a3b8; margin-top: 2px; }
+.view-all-btn {
+  font-size: 0.75rem;
+  color: #1d4ed8;
+  font-weight: 500;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+}
+.view-all-btn:hover { text-decoration: underline; }
+
+/* ============================================================
+   DASHBOARD TABLE
+   ============================================================ */
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.dash-table th {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  text-align: left;
+  white-space: nowrap;
+}
+.dash-table td {
+  padding: 14px 12px;
+  font-size: 0.84rem;
+  color: #374151;
+  border-bottom: 1px solid #f8fafc;
+  vertical-align: middle;
+}
+.dash-table tr:last-child td { border-bottom: none; }
+.dash-table tbody tr:hover td { background: #fafbfe; }
+
+.stock-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.stock-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 0.6rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: 0.5px;
+}
+.stock-name   { font-weight: 600; color: #0f172a; font-size: 0.84rem; }
+.stock-symbol { font-size: 0.7rem; color: #94a3b8; margin-top: 1px; }
+.ticker-link  { color: #1d4ed8; font-weight: 600; font-size: 0.8rem; }
+
+.gain-text { color: #16a34a; font-weight: 600; }
+.loss-text { color: #dc2626; font-weight: 600; }
+.price-text { color: #1d4ed8; font-weight: 600; }
+
+/* ============================================================
+   MY PORTFOLIO PAGE
+   ============================================================ */
+.portfolio-main-card {
+  background: white;
+  border-radius: 12px;
+  padding: 22px 24px;
+  border: 1px solid #e8edf4;
+}
+
+.portfolio-card-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.portfolio-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn-upload-excel {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.btn-upload-excel:hover { background: #f8fafc; border-color: #cbd5e1; }
+
+.action-edit {
+  background: none;
+  border: none;
+  color: #1d4ed8;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  font-family: inherit;
+  transition: opacity 0.15s;
+}
+.action-edit:hover { opacity: 0.75; }
+
+.action-delete {
+  background: none;
+  border: 1px solid #fca5a5;
+  color: #dc2626;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.action-delete:hover { background: #fef2f2; }
+
+/* ============================================================
+   ADD STOCK MODAL
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 27, 53, 0.55);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+
+.modal-box {
+  background: white;
+  border-radius: 16px;
+  width: 480px;
+  max-width: 95vw;
+  padding: 28px;
+  box-shadow: 0 24px 48px rgba(0,0,0,0.18);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.modal-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.modal-close {
+  background: #f1f5f9;
+  border: none;
+  font-size: 0.85rem;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 5px 9px;
+  border-radius: 7px;
+  line-height: 1;
+  transition: background 0.15s;
+}
+.modal-close:hover { background: #e2e8f0; color: #374151; }
+
+.modal-field {
+  margin-bottom: 14px;
+  flex: 1;
+}
+.modal-field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 5px;
+}
+.modal-input {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 0.88rem;
+  color: #0f172a;
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.modal-input:focus {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 3px rgba(29,78,216,0.1);
+}
+.modal-row { display: flex; gap: 12px; }
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+}
+.modal-btn-cancel {
+  background: #f1f5f9;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 20px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.modal-btn-cancel:hover { background: #e2e8f0; }
+
+.modal-btn-submit {
+  background: #1d4ed8;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 22px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.modal-btn-submit:hover { background: #1e40af; }
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty-state {
+  text-align: center;
+  color: #94a3b8;
+  padding: 48px 20px;
+  font-size: 0.85rem;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1100px) {
+  .stat-cards-row { grid-template-columns: repeat(2, 1fr); }
+  .chart-summary-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .sidebar { width: 60px; }
+  .sidebar-brand-name, .sidebar-workspace-label,
+  .sidebar-nav-item span:not(.sidebar-nav-icon),
+  .sidebar-username, .sidebar-useremail { display: none; }
+  .dashboard-main { margin-left: 60px; }
+  .stat-cards-row { grid-template-columns: 1fr 1fr; }
+  .dashboard-content { padding: 16px; }
+}
+
+
+/* ============================================================
+   PROFILE SETTINGS
+   ============================================================ */
+.profile-settings-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 2rem 2.25rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  max-width: 960px;
+}
+
+.profile-settings-title {
+  font-size: 1.65rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.2px;
+}
+
+.profile-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.profile-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.profile-tab-btn:hover {
+  color: #1e293b;
+  border-color: #cbd5e1;
+}
+
+.profile-tab-btn.active {
+  color: #1e293b;
+  font-weight: 600;
+  border-color: #cbd5e1;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.profile-divider {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 1.25rem 0 1.5rem;
+}
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.profile-password-form {
+  max-width: 440px;
+}
+
+.profile-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.profile-field-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.profile-email-display {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.98rem;
+  color: #1e293b;
+}
+
+.profile-email-text {
+  font-weight: 400;
+  color: #1e293b;
+}
+
+.profile-change-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.profile-change-link:hover {
+  color: #4f46e5;
+}
+
+.profile-email-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.profile-email-cancel-btn {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #475569;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.profile-email-cancel-btn:hover {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.profile-input {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.92rem;
+  color: #1e293b;
+  background: #ffffff;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.profile-input:focus {
+  outline: none;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.btn-profile-save {
+  align-self: flex-start;
+  margin-top: 0.4rem;
+  background: #5558e6;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.6rem 1.25rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease;
+}
+
+.btn-profile-save:hover:not(:disabled) {
+  background: #4346d0;
+}
+
+.btn-profile-save:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}

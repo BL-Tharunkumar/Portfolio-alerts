@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthHero from './AuthHero';
+import PasswordInput from './PasswordInput';
 import { showSuccessAlert, showErrorAlert, showWarningAlert } from '../utils/alert';
 import '../styles/Auth.css';
 
-
-// Helper to decode JWT token payload without external libraries
 const decodeJWT = (token) => {
   try {
     const base64Url = token.split('.')[1];
@@ -24,14 +23,21 @@ const decodeJWT = (token) => {
   }
 };
 
-
 const Login = ({ onUserLogin }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
   const navigate = useNavigate();
 
+  // Lock scroll for auth page
+  React.useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    };
+  }, []);
 
   // Auto-detect OAuth JWT token returned by Google login
   React.useEffect(() => {
@@ -39,59 +45,42 @@ const Login = ({ onUserLogin }) => {
     const token = params.get('token');
     const error = params.get('error');
 
-
     if (token) {
       const decoded = decodeJWT(token);
-      const displayName =
-        decoded?.name ||
-        decoded?.sub?.split('@')[0] ||
-        'User';
-
+      const displayName = decoded?.name || decoded?.sub?.split('@')[0] || 'User';
 
       localStorage.setItem('token', token);
       localStorage.setItem('userName', displayName);
-
-
       if (onUserLogin) onUserLogin(displayName, token);
       showSuccessAlert('Google Login Successful', `Welcome back, ${displayName}!`).then(() => {
         navigate('/portfolio');
       });
     } else if (error) {
-      setErrorMessage(`Google Login Failed: ${error}`);
       showErrorAlert('Google Login Failed', error);
     }
   }, [navigate, onUserLogin]);
 
-
   const handleLogin = async (e) => {
     e.preventDefault();
-    setErrorMessage('');
-
 
     if (!email.trim() || !password) {
       showWarningAlert('Missing Information', 'Please fill in both Email address and Password.');
       return;
     }
 
-
     setLoading(true);
-
 
     const payload = {
       email: email.trim(),
       password: password,
     };
 
-
     try {
-      const response = await fetch('http://10.7.60.155:8081/api/auth/login', {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/auth/login`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-
 
       let responseData = null;
       const contentType = response.headers.get('content-type');
@@ -101,113 +90,72 @@ const Login = ({ onUserLogin }) => {
         responseData = await response.text();
       }
 
-
       if (response.ok) {
-        // Extract raw token from response object or text
         let rawToken = '';
         if (typeof responseData === 'object' && responseData !== null) {
-          rawToken =
-            responseData.token ||
-            responseData.accessToken ||
-            responseData.jwt ||
-            responseData.idToken ||
-            '';
+          rawToken = responseData.token || responseData.accessToken || responseData.jwt || responseData.idToken || '';
         } else if (typeof responseData === 'string') {
           rawToken = responseData.trim();
         }
 
-
-        // Decode JWT payload
         let displayName = 'User';
         if (rawToken) {
+
           const decoded = decodeJWT(rawToken);
-          displayName =
-            decoded?.name ||
-            decoded?.sub?.split('@')[0] ||
-            email.split('@')[0];
 
-
-          // Store credentials in localStorage
+          displayName = decoded?.name || decoded?.sub?.split('@')[0] || email.split('@')[0];
           localStorage.setItem('token', rawToken);
           localStorage.setItem('userName', displayName);
         } else {
           displayName = email.split('@')[0];
         }
 
-
         if (onUserLogin) onUserLogin(displayName, rawToken);
         await showSuccessAlert('Login Successful', `Welcome back, ${displayName}!`);
         navigate('/portfolio');
       } else {
-        console.error('Login Failed:', responseData);
-        let errorText =
-          'Invalid email or password. If you don’t have an account, please switch to Create account to sign up.';
+        let errorText = 'Invalid email or password. Please try again.';
         if (responseData && typeof responseData === 'object') {
           errorText =
             responseData.message ||
             responseData.error ||
-            (responseData.validationErrors &&
-              Object.values(responseData.validationErrors).join(', ')) ||
+            (responseData.validationErrors && Object.values(responseData.validationErrors).join(', ')) ||
             errorText;
         } else if (typeof responseData === 'string' && responseData) {
           errorText = responseData;
         }
-        setErrorMessage(errorText);
         showErrorAlert('Login Failed', errorText);
       }
     } catch (err) {
       console.error('API Error during login:', err);
-      const networkError =
-        'Unable to connect to the backend server (http://10.7.60.155:8081). Please ensure your Spring Boot app is running.';
-      setErrorMessage(networkError);
-      showErrorAlert('Connection Error', networkError);
+      showErrorAlert('Connection Error', 'Unable to connect to the server. Please ensure the backend is running.');
     } finally {
       setLoading(false);
     }
   };
 
-
   const handleGoogleLogin = () => {
-    window.location.href = 'http://localhost:8081/oauth2/authorization/google';
+    window.location.href = `${import.meta.env.VITE_API_BASE_URL}/oauth2/authorization/google`;
   };
-
 
   return (
     <div className="auth-split-layout container-fluid p-0">
       <div className="row g-0 w-100 min-vh-100">
-        {/* Left Side: Branded Hero */}
         <div className="col-12 col-lg-6 d-flex p-0">
           <AuthHero />
         </div>
 
-
-        {/* Right Side: Form Content */}
         <div className="col-12 col-lg-6 auth-form-pane">
           <div className="auth-form-container">
-            {/* Header */}
             <h2 className="auth-main-title">Welcome back</h2>
-            <p className="auth-sub-title">
-              Sign in to view your portfolio and live market updates.
-            </p>
+            <p className="auth-sub-title">Sign in to view your portfolio and live market updates.</p>
 
-
-            {/* Segmented Control / Tabs */}
             <div className="auth-tabs-segmented">
-              <button
-                type="button"
-                className="auth-tab-btn active"
-              >
-                Sign in
-              </button>
-              <button
-                type="button"
-                className="auth-tab-btn"
-                onClick={() => navigate('/signup')}
-              >
+              <button type="button" className="auth-tab-btn active">Sign in</button>
+              <button type="button" className="auth-tab-btn" onClick={() => navigate('/signup')}>
                 Create account
               </button>
             </div>
-
 
             {/* Google Sign In Button */}
             <button
@@ -227,46 +175,21 @@ const Login = ({ onUserLogin }) => {
               disabled={loading}
             >
               <svg width="18" height="18" viewBox="0 0 24 24">
-                <path
-                  fill="#4285F4"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                />
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
               </svg>
               <span>Sign in with Google</span>
             </button>
 
-
-            {/* Divider */}
             <div className="d-flex align-items-center mb-3">
               <hr className="flex-grow-1 my-0" />
               <span className="px-3 text-muted small">or using email</span>
               <hr className="flex-grow-1 my-0" />
             </div>
 
-
-            {/* Error Banner */}
-            {errorMessage && (
-              <div className="alert alert-danger py-2 small mb-3" role="alert">
-                {errorMessage}
-              </div>
-            )}
-
-
-            {/* Login Form */}
             <form onSubmit={handleLogin}>
-              {/* Email Field */}
               <div className="mb-3">
                 <label className="auth-label">Email address</label>
                 <input
@@ -280,13 +203,9 @@ const Login = ({ onUserLogin }) => {
                 />
               </div>
 
-
-              {/* Password Field */}
               <div className="mb-3">
                 <label className="auth-label">Password</label>
-                <input
-                  type="password"
-                  className="auth-modern-input"
+                <PasswordInput
                   placeholder="Enter password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -295,34 +214,16 @@ const Login = ({ onUserLogin }) => {
                 />
               </div>
 
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                className="btn-auth-submit"
-                disabled={loading}
-              >
+              <button type="submit" className="btn-auth-submit" disabled={loading}>
                 {loading ? (
                   <span className="d-flex align-items-center gap-2 justify-content-center">
-                    <span
-                      className="spinner-border spinner-border-sm"
-                      role="status"
-                      aria-hidden="true"
-                    ></span>
+                    <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                     Signing in...
                   </span>
                 ) : (
                   <>Sign in &rarr;</>
                 )}
               </button>
-
-
-              {/* Prototype Note */}
-              <p className="auth-prototype-note text-center">
-                Prototype mode: create an account using any name, email and
-                password (minimum 6 characters). Your demo account is stored only
-                in this browser.
-              </p>
             </form>
           </div>
         </div>
@@ -330,6 +231,5 @@ const Login = ({ onUserLogin }) => {
     </div>
   );
 };
-
 
 export default Login;
