@@ -2,7 +2,9 @@
    Dashboard Layout — Portfolio Alerts
    ============================================================ */
 
-html, body, #root {
+html,
+body,
+#root {
   overflow: visible !important;
   height: auto !important;
 }
@@ -31,7 +33,10 @@ html, body, #root {
   overflow-y: auto;
   scrollbar-width: none;
 }
-.sidebar::-webkit-scrollbar { display: none; }
+
+.sidebar::-webkit-scrollbar {
+  display: none;
+}
 
 .sidebar-brand {
   display: flex;
@@ -39,7 +44,7 @@ html, body, #root {
   gap: 10px;
   padding: 18px 16px;
   cursor: pointer;
-  border-bottom: 1px solid rgba(255,255,255,0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .sidebar-logo {
@@ -56,6 +61,8 @@ html, body, #root {
   flex-shrink: 0;
 }
 
+
+
 .sidebar-brand-name {
   color: white;
   font-weight: 700;
@@ -64,7 +71,7 @@ html, body, #root {
 }
 
 .sidebar-workspace-label {
-  color: rgba(255,255,255,0.35);
+  color: rgba(255, 255, 255, 0.35);
   font-size: 0.63rem;
   font-weight: 600;
   letter-spacing: 1.4px;
@@ -84,7 +91,7 @@ html, body, #root {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: rgba(255,255,255,0.55);
+  color: rgba(255, 255, 255, 0.55);
   background: transparent;
   border: none;
   border-radius: 8px;
@@ -99,12 +106,12 @@ html, body, #root {
 }
 
 .sidebar-nav-item:hover {
-  background: rgba(255,255,255,0.08);
-  color: rgba(255,255,255,0.9);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .sidebar-nav-item.active {
-  background: rgba(255,255,255,0.12);
+  background: rgba(255, 255, 255, 0.12);
   color: white;
   font-weight: 600;
 }
@@ -119,7 +126,7 @@ html, body, #root {
 
 .sidebar-footer {
   padding: 12px;
-  border-top: 1px solid rgba(255,255,255,0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   margin-top: auto;
 }
 
@@ -154,7 +161,7 @@ html, body, #root {
 }
 
 .sidebar-useremail {
-  color: rgba(255,255,255,0.4);
+  color: rgba(255, 255, 255, 0.4);
   font-size: 0.65rem;
   white-space: nowrap;
   overflow: hidden;
@@ -163,10 +170,10 @@ html, body, #root {
 
 .sidebar-logout-btn {
   width: 100%;
-  background: rgba(255,255,255,0.08);
+  background: rgba(255, 255, 255, 0.08);
   border: none;
   border-radius: 7px;
-  color: rgba(255,255,255,0.75);
+  color: rgba(255, 255, 255, 0.75);
   font-size: 0.78rem;
   padding: 7px;
   cursor: pointer;
@@ -176,7 +183,7 @@ html, body, #root {
 }
 
 .sidebar-logout-btn:hover {
-  background: rgba(255,255,255,0.15);
+  background: rgba(255, 255, 255, 0.15);
   color: white;
 }
 
@@ -209,6 +216,7 @@ html, body, #root {
   font-size: 0.75rem;
   color: #94a3b8;
 }
+
 .dashboard-breadcrumb span {
   color: #374151;
   font-weight: 500;
@@ -233,8 +241,17 @@ html, body, #root {
 }
 
 @keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.85); }
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.5;
+    transform: scale(0.85);
+  }
 }
 
 .btn-add-stock {
@@ -252,7 +269,10 @@ html, body, #root {
   transition: background 0.15s;
   font-family: inherit;
 }
-.btn-add-stock:hover { background: #1e40af; }
+
+.btn-add-stock:hover {
+  background: #1e40af;
+}
 
 /* ---- Page Content ---- */
 .dashboard-content {
@@ -280,7 +300,10 @@ html, body, #root {
   margin-bottom: 20px;
   scrollbar-width: none;
 }
-.market-ticker-row::-webkit-scrollbar { display: none; }
+
+.market-ticker-row::-webkit-scrollbar {
+  display: none;
+}
 
 .market-ticker-card {
   background: white;
@@ -292,7 +315,10 @@ html, body, #root {
   cursor: pointer;
   transition: box-shadow 0.15s;
 }
-.market-ticker-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+
+.market-ticker-card:hover {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+}
 
 .tc-symbol {
   font-size: 0.72rem;
@@ -300,6 +326,7 @@ html, body, #root {
   color: #0f172a;
   letter-spacing: 0.3px;
 }
+
 .tc-company {
   font-size: 0.65rem;
   color: #94a3b8;
@@ -309,14 +336,25 @@ html, body, #root {
   text-overflow: ellipsis;
   max-width: 130px;
 }
+
 .tc-price {
   font-size: 0.95rem;
   font-weight: 700;
   color: #0f172a;
   margin-bottom: 2px;
 }
-.tc-up   { font-size: 0.7rem; font-weight: 600; color: #16a34a; }
-.tc-down { font-size: 0.7rem; font-weight: 600; color: #dc2626; }
+
+.tc-up {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #16a34a;
+}
+
+.tc-down {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #dc2626;
+}
 
 /* Stat Cards Row */
 .stat-cards-row {
@@ -333,6 +371,7 @@ html, body, #root {
   border: 1px solid #e8edf4;
   position: relative;
 }
+
 .stat-card-label {
   font-size: 0.7rem;
   color: #6b7280;
@@ -341,6 +380,7 @@ html, body, #root {
   letter-spacing: 0.5px;
   margin-bottom: 10px;
 }
+
 .stat-card-value {
   font-size: 1.5rem;
   font-weight: 700;
@@ -348,7 +388,11 @@ html, body, #root {
   margin-bottom: 4px;
   line-height: 1.1;
 }
-.stat-card-value.is-loss { color: #dc2626; }
+
+.stat-card-value.is-loss {
+  color: #dc2626;
+}
+
 .stat-card-sub {
   font-size: 0.68rem;
   color: #94a3b8;
@@ -368,14 +412,25 @@ html, body, #root {
   padding: 20px;
   border: 1px solid #e8edf4;
 }
+
 .chart-card-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   margin-bottom: 2px;
 }
-.chart-title { font-size: 0.92rem; font-weight: 700; color: #0f172a; }
-.chart-sub   { font-size: 0.7rem; color: #94a3b8; margin-bottom: 12px; }
+
+.chart-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.chart-sub {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  margin-bottom: 12px;
+}
 
 .live-badge {
   font-size: 0.68rem;
@@ -394,10 +449,24 @@ html, body, #root {
   padding: 20px;
   border: 1px solid #e8edf4;
 }
-.summary-title { font-size: 0.92rem; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
-.summary-sub   { font-size: 0.7rem; color: #94a3b8; margin-bottom: 16px; }
 
-.sum-stock-row  { margin-bottom: 12px; }
+.summary-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.summary-sub {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  margin-bottom: 16px;
+}
+
+.sum-stock-row {
+  margin-bottom: 12px;
+}
+
 .sum-stock-name {
   display: flex;
   justify-content: space-between;
@@ -406,13 +475,19 @@ html, body, #root {
   font-weight: 600;
   margin-bottom: 5px;
 }
-.sum-stock-val { font-weight: 700; color: #0f172a; }
+
+.sum-stock-val {
+  font-weight: 700;
+  color: #0f172a;
+}
+
 .sum-bar-bg {
   height: 5px;
   background: #f1f5f9;
   border-radius: 3px;
   overflow: hidden;
 }
+
 .sum-bar-fill {
   height: 100%;
   background: #1d4ed8;
@@ -427,14 +502,26 @@ html, body, #root {
   padding: 20px 24px;
   border: 1px solid #e8edf4;
 }
+
 .holdings-card-top {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   margin-bottom: 16px;
 }
-.section-title { font-size: 0.92rem; font-weight: 700; color: #0f172a; }
-.section-sub   { font-size: 0.7rem; color: #94a3b8; margin-top: 2px; }
+
+.section-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.section-sub {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
 .view-all-btn {
   font-size: 0.75rem;
   color: #1d4ed8;
@@ -445,7 +532,10 @@ html, body, #root {
   padding: 0;
   font-family: inherit;
 }
-.view-all-btn:hover { text-decoration: underline; }
+
+.view-all-btn:hover {
+  text-decoration: underline;
+}
 
 /* ============================================================
    DASHBOARD TABLE
@@ -454,6 +544,7 @@ html, body, #root {
   width: 100%;
   border-collapse: collapse;
 }
+
 .dash-table th {
   font-size: 0.68rem;
   font-weight: 600;
@@ -465,6 +556,7 @@ html, body, #root {
   text-align: left;
   white-space: nowrap;
 }
+
 .dash-table td {
   padding: 14px 12px;
   font-size: 0.84rem;
@@ -472,14 +564,21 @@ html, body, #root {
   border-bottom: 1px solid #f8fafc;
   vertical-align: middle;
 }
-.dash-table tr:last-child td { border-bottom: none; }
-.dash-table tbody tr:hover td { background: #fafbfe; }
+
+.dash-table tr:last-child td {
+  border-bottom: none;
+}
+
+.dash-table tbody tr:hover td {
+  background: #fafbfe;
+}
 
 .stock-cell {
   display: flex;
   align-items: center;
   gap: 10px;
 }
+
 .stock-logo {
   width: 28px;
   height: 28px;
@@ -494,13 +593,47 @@ html, body, #root {
   flex-shrink: 0;
   letter-spacing: 0.5px;
 }
-.stock-name   { font-weight: 600; color: #0f172a; font-size: 0.84rem; }
-.stock-symbol { font-size: 0.7rem; color: #94a3b8; margin-top: 1px; }
-.ticker-link  { color: #1d4ed8; font-weight: 600; font-size: 0.8rem; }
 
-.gain-text { color: #16a34a; font-weight: 600; }
-.loss-text { color: #dc2626; font-weight: 600; }
-.price-text { color: #1d4ed8; font-weight: 600; }
+.stock-name {
+  font-weight: 600;
+  color: #0f172a;
+  font-size: 0.84rem;
+}
+
+.stock-symbol {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  margin-top: 1px;
+}
+
+.ticker-link {
+  color: #1d4ed8;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.dash-table td.gain-text,
+.gain-text {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.dash-table td.loss-text,
+.loss-text {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.dash-table td.price-text,
+.price-text {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.dash-table td.stock-market-price {
+  font-weight: 700;
+  color: #0f172a;
+}
 
 /* ============================================================
    MY PORTFOLIO PAGE
@@ -540,7 +673,11 @@ html, body, #root {
   transition: all 0.15s;
   font-family: inherit;
 }
-.btn-upload-excel:hover { background: #f8fafc; border-color: #cbd5e1; }
+
+.btn-upload-excel:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
 
 .action-edit {
   background: none;
@@ -553,7 +690,10 @@ html, body, #root {
   font-family: inherit;
   transition: opacity 0.15s;
 }
-.action-edit:hover { opacity: 0.75; }
+
+.action-edit:hover {
+  opacity: 0.75;
+}
 
 .action-delete {
   background: none;
@@ -567,7 +707,10 @@ html, body, #root {
   font-family: inherit;
   transition: background 0.15s;
 }
-.action-delete:hover { background: #fef2f2; }
+
+.action-delete:hover {
+  background: #fef2f2;
+}
 
 /* ============================================================
    ADD STOCK MODAL
@@ -589,14 +732,14 @@ html, body, #root {
   width: 480px;
   max-width: 95vw;
   padding: 28px;
-  box-shadow: 0 24px 48px rgba(0,0,0,0.18);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
 }
 
 .modal-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 22px;
+  margin-bottom: 18px;
 }
 
 .modal-title {
@@ -604,6 +747,12 @@ html, body, #root {
   font-weight: 700;
   color: #0f172a;
   margin: 0;
+}
+
+.modal-subtitle {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin: 4px 0 0;
 }
 
 .modal-close {
@@ -617,12 +766,17 @@ html, body, #root {
   line-height: 1;
   transition: background 0.15s;
 }
-.modal-close:hover { background: #e2e8f0; color: #374151; }
+
+.modal-close:hover {
+  background: #e2e8f0;
+  color: #374151;
+}
 
 .modal-field {
   margin-bottom: 14px;
   flex: 1;
 }
+
 .modal-field label {
   display: block;
   font-size: 0.78rem;
@@ -630,6 +784,7 @@ html, body, #root {
   color: #374151;
   margin-bottom: 5px;
 }
+
 .modal-input {
   width: 100%;
   border: 1px solid #d1d5db;
@@ -642,11 +797,16 @@ html, body, #root {
   font-family: inherit;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
+
 .modal-input:focus {
   border-color: #1d4ed8;
-  box-shadow: 0 0 0 3px rgba(29,78,216,0.1);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
 }
-.modal-row { display: flex; gap: 12px; }
+
+.modal-row {
+  display: flex;
+  gap: 12px;
+}
 
 .modal-actions {
   display: flex;
@@ -656,6 +816,7 @@ html, body, #root {
   padding-top: 16px;
   border-top: 1px solid #f1f5f9;
 }
+
 .modal-btn-cancel {
   background: #f1f5f9;
   border: none;
@@ -668,7 +829,10 @@ html, body, #root {
   font-family: inherit;
   transition: background 0.15s;
 }
-.modal-btn-cancel:hover { background: #e2e8f0; }
+
+.modal-btn-cancel:hover {
+  background: #e2e8f0;
+}
 
 .modal-btn-submit {
   background: #1d4ed8;
@@ -682,7 +846,10 @@ html, body, #root {
   font-family: inherit;
   transition: background 0.15s;
 }
-.modal-btn-submit:hover { background: #1e40af; }
+
+.modal-btn-submit:hover {
+  background: #1e40af;
+}
 
 /* ============================================================
    EMPTY STATE
@@ -698,17 +865,39 @@ html, body, #root {
    RESPONSIVE
    ============================================================ */
 @media (max-width: 1100px) {
-  .stat-cards-row { grid-template-columns: repeat(2, 1fr); }
-  .chart-summary-row { grid-template-columns: 1fr; }
+  .stat-cards-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .chart-summary-row {
+    grid-template-columns: 1fr;
+  }
 }
+
 @media (max-width: 768px) {
-  .sidebar { width: 60px; }
-  .sidebar-brand-name, .sidebar-workspace-label,
+  .sidebar {
+    width: 60px;
+  }
+
+  .sidebar-brand-name,
+  .sidebar-workspace-label,
   .sidebar-nav-item span:not(.sidebar-nav-icon),
-  .sidebar-username, .sidebar-useremail { display: none; }
-  .dashboard-main { margin-left: 60px; }
-  .stat-cards-row { grid-template-columns: 1fr 1fr; }
-  .dashboard-content { padding: 16px; }
+  .sidebar-username,
+  .sidebar-useremail {
+    display: none;
+  }
+
+  .dashboard-main {
+    margin-left: 60px;
+  }
+
+  .stat-cards-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dashboard-content {
+    padding: 16px;
+  }
 }
 
 
@@ -889,4 +1078,768 @@ html, body, #root {
 .btn-profile-save:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+}
+
+
+/* ============================================================
+   STOCK MARKET PAGE
+   ============================================================ */
+.stock-market-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.stock-search-input {
+  width: 240px;
+  max-width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  color: #1e293b;
+  background: #ffffff;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stock-search-input::placeholder {
+  color: #94a3b8;
+}
+
+.stock-search-input:focus {
+  outline: none;
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
+
+.stock-market-company {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.stock-market-symbol {
+  color: #64748b;
+  font-weight: 500;
+  font-size: 0.78rem;
+}
+
+.stock-market-exchange {
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.btn-add-portfolio-row {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-add-portfolio-row:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+
+/* ============================================================
+   TABLE PAGINATION
+   ============================================================ */
+.table-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+  flex-wrap: wrap;
+}
+
+.pagination-info {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.pagination-info strong {
+  color: #0f172a;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pagination-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.pagination-btn:hover:not(:disabled):not(.active) {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.pagination-btn.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pagination-ellipsis {
+  padding: 0 4px;
+  color: #94a3b8;
+  font-size: 0.8rem;
+}
+
+
+/* ============================================================
+   SIDEBAR COLLAPSE / MAXIMIZE PAGE
+   ============================================================ */
+.sidebar.is-hidden {
+  display: none;
+}
+
+.sidebar.is-hidden+.dashboard-main {
+  margin-left: 0;
+}
+
+.sidebar.is-hidden+.dashboard-main .dashboard-topbar {
+  padding-left: 58px;
+}
+
+.sidebar-toggle-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.75);
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.sidebar-reopen-btn {
+  position: fixed;
+  top: 10px;
+  left: 14px;
+  z-index: 120;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #1e293b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.sidebar-reopen-btn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+
+/* ============================================================
+   THEME TOGGLE & DARK THEME
+   ============================================================ */
+.sidebar-theme-btn {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.78rem;
+  padding: 7px 10px;
+  cursor: pointer;
+  font-weight: 500;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-theme-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+
+
+[data-theme="dark"] .dashboard-layout,
+[data-theme="dark"] .dashboard-main {
+  background: #0b1120;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .dashboard-topbar {
+  background: #111827;
+  border-bottom-color: #1f2937;
+}
+
+[data-theme="dark"] .dashboard-breadcrumb {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .dashboard-breadcrumb span {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .page-heading,
+[data-theme="dark"] .section-title,
+[data-theme="dark"] .chart-title,
+[data-theme="dark"] .summary-title,
+[data-theme="dark"] .profile-settings-title,
+[data-theme="dark"] .modal-title,
+[data-theme="dark"] .stat-card-value,
+[data-theme="dark"] .tc-symbol,
+[data-theme="dark"] .tc-price,
+[data-theme="dark"] .sum-stock-name,
+[data-theme="dark"] .stock-name,
+[data-theme="dark"] .stock-market-company,
+[data-theme="dark"] .dash-table td.stock-market-price,
+[data-theme="dark"] .pagination-info strong,
+[data-theme="dark"] .profile-email-text {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .stat-card-value.is-loss {
+  color: #f87171;
+}
+
+[data-theme="dark"] .market-ticker-card,
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .chart-card,
+[data-theme="dark"] .summary-card,
+[data-theme="dark"] .holdings-card,
+[data-theme="dark"] .portfolio-main-card,
+[data-theme="dark"] .profile-settings-card,
+[data-theme="dark"] .modal-box {
+  background: #111827;
+  border-color: #1f2937;
+}
+
+[data-theme="dark"] .dash-table th {
+  color: #94a3b8;
+  border-bottom-color: #1f2937;
+}
+
+[data-theme="dark"] .dash-table td {
+  color: #cbd5e1;
+  border-bottom-color: #1e293b;
+}
+
+[data-theme="dark"] .dash-table tbody tr:hover td {
+  background: #1a2335;
+}
+
+[data-theme="dark"] .dash-table td.gain-text,
+[data-theme="dark"] .gain-text,
+[data-theme="dark"] .tc-up {
+  color: #4ade80;
+}
+
+[data-theme="dark"] .dash-table td.loss-text,
+[data-theme="dark"] .loss-text,
+[data-theme="dark"] .tc-down {
+  color: #f87171;
+}
+
+[data-theme="dark"] .dash-table td.price-text,
+[data-theme="dark"] .price-text,
+[data-theme="dark"] .ticker-link,
+[data-theme="dark"] .view-all-btn,
+[data-theme="dark"] .action-edit {
+  color: #60a5fa;
+}
+
+[data-theme="dark"] .stock-logo {
+  background: #1e3a8a;
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .sum-bar-bg {
+  background: #1e293b;
+}
+
+[data-theme="dark"] .stock-search-input,
+[data-theme="dark"] .modal-input,
+[data-theme="dark"] .profile-input {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .modal-field label,
+[data-theme="dark"] .profile-field-label,
+[data-theme="dark"] .profile-change-link {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .modal-subtitle,
+[data-theme="dark"] .section-sub,
+[data-theme="dark"] .chart-sub,
+[data-theme="dark"] .summary-sub,
+[data-theme="dark"] .stat-card-label,
+[data-theme="dark"] .stat-card-sub,
+[data-theme="dark"] .tc-company,
+[data-theme="dark"] .stock-market-symbol,
+[data-theme="dark"] .stock-market-exchange,
+[data-theme="dark"] .pagination-info {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .btn-upload-excel,
+[data-theme="dark"] .btn-add-portfolio-row,
+[data-theme="dark"] .pagination-btn,
+[data-theme="dark"] .profile-tab-btn,
+[data-theme="dark"] .profile-email-cancel-btn,
+[data-theme="dark"] .modal-btn-cancel,
+[data-theme="dark"] .modal-close,
+[data-theme="dark"] .sidebar-reopen-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .btn-upload-excel:hover,
+[data-theme="dark"] .btn-add-portfolio-row:hover,
+[data-theme="dark"] .pagination-btn:hover:not(:disabled):not(.active),
+[data-theme="dark"] .profile-tab-btn:hover,
+[data-theme="dark"] .modal-btn-cancel:hover,
+[data-theme="dark"] .modal-close:hover,
+[data-theme="dark"] .sidebar-reopen-btn:hover {
+  background: #334155;
+}
+
+[data-theme="dark"] .profile-tab-btn.active {
+  background: #1e293b;
+  border-color: #475569;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .profile-divider,
+[data-theme="dark"] .table-pagination,
+[data-theme="dark"] .modal-actions {
+  border-color: #1f2937;
+}
+
+
+/* ============================================================
+   UPLOAD PORTFOLIO PAGE
+   ============================================================ */
+.upload-info-banner {
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #1d4ed8;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 0.8rem;
+  margin: 16px 0;
+}
+
+.upload-dropzone {
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 36px 20px;
+  text-align: center;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.upload-dropzone-icon {
+  color: #2563eb;
+  margin-bottom: 4px;
+}
+
+.upload-dropzone-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.upload-dropzone-sub {
+  font-size: 0.76rem;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.upload-file-input {
+  font-size: 0.8rem;
+  color: #334155;
+}
+
+.upload-actions-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+[data-theme="dark"] .upload-info-banner {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .upload-dropzone {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .upload-dropzone-title {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .upload-dropzone-sub,
+[data-theme="dark"] .upload-file-input {
+  color: #94a3b8;
+}
+
+
+/* ============================================================
+   UPLOAD PORTFOLIO PAGE
+   ============================================================ */
+.upload-info-banner {
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #1d4ed8;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 0.8rem;
+  margin: 16px 0;
+}
+
+.upload-dropzone {
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 36px 20px;
+  text-align: center;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.upload-dropzone-icon {
+  color: #2563eb;
+  margin-bottom: 4px;
+}
+
+.upload-dropzone-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.upload-dropzone-sub {
+  font-size: 0.76rem;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.upload-file-input {
+  font-size: 0.8rem;
+  color: #334155;
+}
+
+.upload-actions-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+[data-theme="dark"] .upload-info-banner {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .upload-dropzone {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .upload-dropzone-title {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .upload-dropzone-sub,
+[data-theme="dark"] .upload-file-input {
+  color: #94a3b8;
+}
+
+
+/* ============================================================
+   MY PORTFOLIO BULK SELECT & DELETE
+   ============================================================ */
+.portfolio-checkbox {
+  width: 15px;
+  height: 15px;
+  accent-color: #1d4ed8;
+  cursor: pointer;
+}
+
+.portfolio-checkbox:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.btn-bulk-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #dc2626;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-bulk-delete:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.btn-bulk-delete:disabled {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+[data-theme="dark"] .btn-bulk-delete:disabled {
+  background: #1e293b;
+  border-color: #334155;
+  color: #64748b;
+}
+
+[data-theme="dark"] .btn-bulk-delete:not(:disabled) {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #f87171;
+}
+
+
+/* ============================================================
+   MY PORTFOLIO BULK SELECT & DELETE
+   ============================================================ */
+.portfolio-checkbox {
+  width: 15px;
+  height: 15px;
+  accent-color: #1d4ed8;
+  cursor: pointer;
+}
+
+.portfolio-checkbox:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.btn-bulk-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #dc2626;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-bulk-delete:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.btn-bulk-delete:disabled {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+[data-theme="dark"] .btn-bulk-delete:disabled {
+  background: #1e293b;
+  border-color: #334155;
+  color: #64748b;
+}
+
+[data-theme="dark"] .btn-bulk-delete:not(:disabled) {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #f87171;
+}
+
+
+/* ============================================================
+   ALERT SETTINGS PAGE
+   ============================================================ */
+.alert-form-row {
+  display: grid;
+  grid-template-columns: minmax(240px, 2.2fr) minmax(140px, 1fr) minmax(140px, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+}
+
+.alert-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.alert-field-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.alert-input {
+  width: 100%;
+  height: 40px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 0 12px;
+  font-size: 0.86rem;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.alert-input::placeholder {
+  color: #94a3b8;
+}
+
+.alert-input:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.alert-save-btn {
+  background: #4f46e5;
+  color: #ffffff;
+  border: none;
+  border-radius: 7px;
+  padding: 0 24px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  font-family: inherit;
+  height: 40px;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.alert-save-btn:hover {
+  background: #4338ca;
+}
+
+@media (max-width: 860px) {
+  .alert-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .alert-save-btn {
+    width: 100%;
+  }
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.status-pill.triggered {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.status-pill.active {
+  background: #ecfdf5;
+  color: #16a34a;
+}
+
+[data-theme="dark"] .alert-field-label {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .alert-input {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .status-pill.triggered {
+  background: rgba(220, 38, 38, 0.18);
+  color: #f87171;
+}
+
+[data-theme="dark"] .status-pill.active {
+  background: rgba(22, 163, 74, 0.18);
+  color: #4ade80;
 }

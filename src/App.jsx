@@ -4,6 +4,9 @@ import Login from './components/Login';
 import Signup from './components/Signup';
 import Home from './components/Home';
 import MyPortfolio from './components/MyPortfolio';
+import StockMarket from './components/StockMarket';
+import UploadPortfolio from './components/UploadPortfolio';
+import AlertSettings from './components/AlertSettings';
 import ProfileSettings from './components/ProfileSettings';
 import './styles/Auth.css';
 import './styles/Dashboard.css';
@@ -17,12 +20,12 @@ const ProtectedRoute = ({ children }) => {
 // Demo holdings loaded on first visit
 const INITIAL_HOLDINGS = [
   {
-    id: 1,
-    company:   'Bharti Airtel',
-    ticker:    'BHARTIARTL',
-    quantity:  14,
-    buyPrice:  2000.00,
-    livePrice: 2025.28,
+    id: 0,
+    company: '',
+    ticker: '',
+    quantity: 0,
+    buyPrice: 0,
+    livePrice: 0,
   },
 ];
 
@@ -37,14 +40,19 @@ const decodeJWT = (token) => {
 };
 
 function App() {
-  const [userName,  setUserName]  = useState('User');
+  const [userName, setUserName] = useState('User');
   const [userEmail, setUserEmail] = useState('');
-  const [token,     setToken]     = useState(() => localStorage.getItem('token'));
-  const [holdings,  setHoldings]  = useState(INITIAL_HOLDINGS);
+  const [token, setToken] = useState(() => localStorage.getItem('token'));
+  const [holdings, setHoldings] = useState(INITIAL_HOLDINGS);
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  }, []);
 
   useEffect(() => {
     const savedToken = localStorage.getItem('token');
-    const savedName  = localStorage.getItem('userName');
+    const savedName = localStorage.getItem('userName');
     const savedEmail = localStorage.getItem('userEmail');
     if (savedToken) {
       setToken(savedToken);
@@ -62,7 +70,7 @@ function App() {
   }, []);
 
   const handleUserLogin = (name, authToken) => {
-    if (name)      setUserName(name.toUpperCase());
+    if (name) setUserName(name.toUpperCase());
     if (authToken) {
       setToken(authToken);
       const decoded = decodeJWT(authToken);
@@ -71,7 +79,7 @@ function App() {
   };
 
   const handleProfileUpdate = ({ name, email }) => {
-    if (name)  setUserName(name.toUpperCase());
+    if (name) setUserName(name.toUpperCase());
     if (email !== undefined) setUserEmail(email);
   };
 
@@ -92,13 +100,16 @@ function App() {
       <Route path="/" element={<Navigate to={token ? '/home' : '/login'} replace />} />
 
       {/* Auth pages */}
-      <Route path="/login"  element={<Login  onUserLogin={handleUserLogin} />} />
+      <Route path="/login" element={<Login onUserLogin={handleUserLogin} />} />
       <Route path="/signup" element={<Signup onUserLogin={handleUserLogin} />} />
 
       {/* Dashboard pages */}
-      <Route path="/home"         element={<ProtectedRoute><Home            {...dashProps} /></ProtectedRoute>} />
+      <Route path="/home" element={<ProtectedRoute><Home            {...dashProps} /></ProtectedRoute>} />
       <Route path="/my-portfolio" element={<ProtectedRoute><MyPortfolio     {...dashProps} /></ProtectedRoute>} />
-      <Route path="/profile"      element={<ProtectedRoute><ProfileSettings {...dashProps} onProfileUpdate={handleProfileUpdate} /></ProtectedRoute>} />
+      <Route path="/stock-market" element={<ProtectedRoute><StockMarket     {...dashProps} /></ProtectedRoute>} />
+      <Route path="/upload-portfolio" element={<ProtectedRoute><UploadPortfolio {...dashProps} /></ProtectedRoute>} />
+      <Route path="/alert-settings" element={<ProtectedRoute><AlertSettings {...dashProps} /></ProtectedRoute>} />
+      <Route path="/profile" element={<ProtectedRoute><ProfileSettings {...dashProps} onProfileUpdate={handleProfileUpdate} /></ProtectedRoute>} />
 
       {/* Old /portfolio redirect */}
       <Route path="/portfolio" element={<Navigate to="/home" replace />} />
