@@ -12,8 +12,10 @@ body,
 /* ---- Layout ---- */
 .dashboard-layout {
   display: flex;
+  width: 100%;
   min-height: 100vh;
   background: #f1f4f9;
+  overflow-x: hidden;
 }
 
 /* ============================================================
@@ -193,10 +195,13 @@ body,
 .dashboard-main {
   margin-left: 220px;
   flex: 1;
+  min-width: 0;
+  width: calc(100% - 220px);
   min-height: 100vh;
   background: #f1f4f9;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
 }
 
 /* ---- Top Bar ---- */
@@ -1228,6 +1233,7 @@ body,
 
 .sidebar.is-hidden+.dashboard-main {
   margin-left: 0;
+  width: 100%;
 }
 
 .sidebar.is-hidden+.dashboard-main .dashboard-topbar {
@@ -1824,6 +1830,26 @@ body,
   color: #16a34a;
 }
 
+.status-pill.inactive {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.status-pill-btn {
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.status-pill-btn:hover {
+  opacity: 0.85;
+}
+
+.status-pill-btn:active {
+  transform: scale(0.97);
+}
+
 [data-theme="dark"] .alert-field-label {
   color: #cbd5e1;
 }
@@ -1842,4 +1868,211 @@ body,
 [data-theme="dark"] .status-pill.active {
   background: rgba(22, 163, 74, 0.18);
   color: #4ade80;
+}
+
+[data-theme="dark"] .status-pill.inactive {
+  background: rgba(148, 163, 184, 0.16);
+  color: #94a3b8;
+}
+
+
+/* ============================================================
+   COMPREHENSIVE RESPONSIVE MEDIA QUERIES (ALL DEVICES)
+   ============================================================ */
+@media (max-width: 1024px) {
+  .dashboard-topbar {
+    padding: 12px 20px;
+  }
+
+  .dashboard-content {
+    padding: 20px;
+  }
+
+  .portfolio-card-top,
+  .stock-market-card-top {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .profile-settings-card {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 60px;
+    min-width: 60px;
+  }
+
+  .sidebar-brand {
+    padding: 12px 6px;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sidebar-brand > div:nth-child(2) {
+    display: none;
+  }
+
+  .sidebar-nav-item {
+    justify-content: center;
+    padding: 10px 6px;
+    font-size: 0;
+    gap: 0;
+  }
+
+  .sidebar-user {
+    justify-content: center;
+  }
+
+  .sidebar-user > div:nth-child(2) {
+    display: none;
+  }
+
+  .sidebar-theme-btn {
+    padding: 7px 4px;
+  }
+
+  .sidebar-theme-btn span {
+    display: none;
+  }
+
+  .dashboard-main {
+    margin-left: 60px;
+    width: calc(100% - 60px);
+  }
+
+  .sidebar.is-hidden + .dashboard-main {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .dashboard-topbar {
+    height: auto;
+    min-height: 56px;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dashboard-content {
+    padding: 14px;
+  }
+
+  .page-heading,
+  .profile-settings-title {
+    font-size: 1.3rem;
+    margin-bottom: 14px;
+  }
+
+  .chart-card,
+  .summary-card,
+  .holdings-card,
+  .portfolio-main-card,
+  .profile-settings-card {
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .chart-card-top,
+  .holdings-card-top,
+  .portfolio-card-top,
+  .stock-market-card-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .portfolio-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .stock-search-input {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .dash-table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-pagination {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .modal-box {
+    width: calc(100% - 28px);
+    max-width: 460px;
+    padding: 20px;
+    margin: 0 14px;
+  }
+
+  .modal-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .profile-tabs,
+  .profile-email-display,
+  .profile-email-edit-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sidebar-footer {
+    padding: 10px 6px;
+  }
+
+  .sidebar-logout-btn {
+    padding: 7px 2px;
+    font-size: 0.62rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar {
+    width: 54px;
+    min-width: 54px;
+  }
+
+  .dashboard-main {
+    margin-left: 54px;
+    width: calc(100% - 54px);
+  }
+
+  .sidebar.is-hidden + .dashboard-main {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .stat-cards-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .portfolio-actions > button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .chart-card,
+  .summary-card,
+  .holdings-card,
+  .portfolio-main-card,
+  .profile-settings-card {
+    padding: 14px;
+  }
 }

@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Pagination from './Pagination';
-import { STOCK_MASTER } from '../data/stocks';
 import { API_BASE, subscribeToPriceStream, uploadPortfolioExcel } from '../utils/marketFeed';
 import { showSuccessAlert, showErrorAlert, showWarningAlert } from '../utils/alert';
 
@@ -23,13 +22,12 @@ const TrashIcon = () => (
 );
 
 
-const DEFAULT_STOCK = STOCK_MASTER[0];
 const EMPTY_FORM = {
-  company: DEFAULT_STOCK.company,
-  ticker: DEFAULT_STOCK.symbol,
+  company: '',
+  ticker: '',
   quantity: '1',
-  buyPrice: String(DEFAULT_STOCK.price),
-  livePrice: String(DEFAULT_STOCK.price),
+  buyPrice: '',
+  livePrice: '',
 };
 
 
@@ -37,25 +35,27 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
   const navigate = useNavigate();
   const location = useLocation();
   const fileInputRef = useRef(null);
+  const latestPricesRef = useRef({});
 
 
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
-  const [stockOptions, setStockOptions] = useState(STOCK_MASTER);
+  const [stockOptions, setStockOptions] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState([]);
   const [deletingSelected, setDeletingSelected] = useState(false);
+  const [isLiveFeed, setIsLiveFeed] = useState(false);
 
   const q = searchQuery.trim().toLowerCase();
   const filteredHoldings = q
     ? holdings.filter(
-        (h) =>
-          h.company?.toLowerCase().includes(q) ||
-          h.ticker?.toLowerCase().includes(q)
-      )
+      (h) =>
+        h.company?.toLowerCase().includes(q) ||
+        h.ticker?.toLowerCase().includes(q)
+    )
     : holdings;
 
   const PAGE_SIZE = 5;
@@ -97,14 +97,18 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
   }, [userEmail]);
 
 
-  const mapHolding = (h) => ({
-    id: h.id,
-    company: h.company || h.companyName,
-    ticker: h.ticker || h.tickerSymbol,
-    quantity: Number(h.quantity),
-    buyPrice: Number(h.buyPrice),
-    livePrice: Number(h.livePrice ?? h.currentPrice ?? h.buyPrice),
-  });
+  const mapHolding = (h) => {
+    const sym = (h.ticker || h.tickerSymbol || '').toUpperCase();
+    const live = latestPricesRef.current[sym] ?? Number(h.livePrice ?? h.currentPrice ?? h.buyPrice);
+    return {
+      id: h.id,
+      company: h.company || h.companyName,
+      ticker: sym,
+      quantity: Number(h.quantity),
+      buyPrice: Number(h.buyPrice),
+      livePrice: live,
+    };
+  };
 
 
   // Load holdings from MySQL DB on mount / refresh
@@ -134,13 +138,33 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
         const res = await fetch(`${API_BASE}/api/stocks/prices`);
         if (!res.ok) return;
         const data = await res.json();
+        console.log("Data", data);
+
         if (Array.isArray(data) && data.length > 0) {
-          setStockOptions(
-            data.map((s) => ({
-              symbol: s.symbol || s.tickerSymbol,
+          const priceMap = {};
+          const mapped = data.map((s) => {
+            const sym = (s.symbol || s.tickerSymbol || '').toUpperCase();
+            const price = Number(s.price ?? s.currentPrice ?? 0);
+            if (sym && price > 0) priceMap[sym] = price;
+            return {
+              symbol: sym,
               company: s.company || s.companyName,
-              price: Number(s.price ?? s.currentPrice ?? 0),
-            }))
+              price,
+            };
+          });
+          latestPricesRef.current = { ...latestPricesRef.current, ...priceMap };
+          setStockOptions(mapped);
+          setIsLiveFeed(true);
+          setHoldings((prev) =>
+            (prev || []).map((h) => {
+              const sym = (h.ticker || h.tickerSymbol || '').toUpperCase();
+              const live = priceMap[sym];
+              if (!live) return h;
+              const qty = Number(h.quantity || 0);
+              const bp = Number(h.buyPrice || 0);
+              const mv = qty * live;
+              return { ...h, livePrice: live, marketValue: mv, gainLoss: mv - qty * bp };
+            })
           );
         }
       } catch (err) {
@@ -154,6 +178,8 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
   // Real-time SSE stream listener for holdings and stock dropdown prices
   useEffect(() => {
     return subscribeToPriceStream(({ symbol, price }) => {
+      latestPricesRef.current[symbol] = price;
+      setIsLiveFeed(true);
       setStockOptions((prev) =>
         prev.map((s) =>
           (s.symbol || '').toUpperCase() === symbol ? { ...s, price } : s
@@ -195,14 +221,18 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
 
 
   const openAdd = () => {
-    const first = stockOptions[0] || DEFAULT_STOCK;
-    setForm({
-      company: first.company,
-      ticker: first.symbol,
-      quantity: '1',
-      buyPrice: String(first.price || ''),
-      livePrice: String(first.price || ''),
-    });
+    const first = stockOptions[0];
+    setForm(
+      first
+        ? {
+            company: first.company,
+            ticker: first.symbol,
+            quantity: '1',
+            buyPrice: String(first.price || ''),
+            livePrice: String(first.price || ''),
+          }
+        : EMPTY_FORM
+    );
     setEditingId(null);
     setShowModal(true);
   };
@@ -404,7 +434,7 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <div className="market-feed-badge">
               <div className="market-feed-dot" />
-              Live DB Connected
+              {isLiveFeed ? 'NSE Live Feed' : 'Live DB Connected'}
             </div>
             <button className="btn-add-stock" onClick={openAdd}>
               + Add stock
@@ -581,6 +611,9 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
                   onChange={(e) => handleStockSelect(e.target.value)}
                   disabled={Boolean(editingId)}
                 >
+                  {stockOptions.length === 0 && !form.ticker && (
+                    <option value="">No stocks available in database</option>
+                  )}
                   {!stockOptions.some((s) => s.symbol === form.ticker) && form.ticker && (
                     <option value={form.ticker}>
                       {form.ticker} — {form.company}

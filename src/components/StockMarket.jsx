@@ -2,9 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Pagination from './Pagination';
-import { STOCK_MASTER } from '../data/stocks';
-import { API_BASE, subscribeToPriceStream } from '../utils/marketFeed';
-import { showSuccessAlert } from '../utils/alert';
+import { API_BASE, getAuthHeaders, subscribeToPriceStream } from '../utils/marketFeed';
+import { showSuccessAlert, showErrorAlert } from '../utils/alert';
 
 const fmt = (val) => {
   if (val == null || isNaN(val)) return '₹0.00';
@@ -14,9 +13,11 @@ const fmt = (val) => {
 const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
-  const [stocks, setStocks] = useState(STOCK_MASTER);
+  const [stocks, setStocks] = useState([]);
+  const [loadingStocks, setLoadingStocks] = useState(true);
   const [isLiveFeed, setIsLiveFeed] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [addingSymbol, setAddingSymbol] = useState(null);
 
   const PAGE_SIZE = 10;
 
@@ -38,12 +39,15 @@ const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
         const res = await fetch(`${API_BASE}/api/stocks/prices`, { signal: controller.signal });
         if (!res.ok) return;
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
+
+        if (Array.isArray(data)) {
           setStocks(data);
-          setIsLiveFeed(true);
+          setIsLiveFeed(data.length > 0);
         }
       } catch {
         // Ignore abort or transient network errors
+      } finally {
+        setLoadingStocks(false);
       }
     };
 
@@ -82,36 +86,82 @@ const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
     [filteredStocks, safePage]
   );
 
-  const handleAddToPortfolio = (stock) => {
-    const existing = holdings.find((h) => h.ticker === stock.symbol);
-    if (existing) {
-      setHoldings((prev) =>
-        prev.map((h) =>
-          h.ticker === stock.symbol ? { ...h, quantity: h.quantity + 1 } : h
-        )
-      );
-      showSuccessAlert(
-        'Quantity Updated',
-        `Added 1 more share of ${stock.company} (${stock.symbol}) to your portfolio.`
-      );
-      return;
-    }
+  const handleAddToPortfolio = async (stock) => {
+    const sym = (stock.symbol || '').toUpperCase();
+    const buyPrice = Number(stock.price) || 0;
+    if (!sym || buyPrice <= 0) return;
 
-    setHoldings((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        company: stock.company,
-        ticker: stock.symbol,
-        quantity: 1,
-        buyPrice: stock.price,
-        livePrice: stock.price,
-      },
-    ]);
-    showSuccessAlert(
-      'Added to Portfolio',
-      `${stock.company} (${stock.symbol}) has been added to your portfolio.`
-    );
+    setAddingSymbol(sym);
+    try {
+      const headers = {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(userEmail),
+      };
+
+      const res = await fetch(`${API_BASE}/api/portfolio/holdings`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          tickerSymbol: sym,
+          quantity: 1,
+          buyPrice,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showErrorAlert('Add Failed', data?.message || 'Could not save holding to portfolio.');
+        return;
+      }
+
+      // Refresh holdings from DB so MyPortfolio & Home reflect the persisted data
+      const listRes = await fetch(`${API_BASE}/api/portfolio/holdings`, {
+        headers: getAuthHeaders(userEmail),
+      });
+      const listData = listRes.ok ? await listRes.json().catch(() => null) : null;
+      if (Array.isArray(listData?.holdings)) {
+        setHoldings(
+          listData.holdings.map((h) => ({
+            id: h.id,
+            company: h.company || h.companyName,
+            ticker: h.ticker || h.tickerSymbol,
+            quantity: Number(h.quantity),
+            buyPrice: Number(h.buyPrice),
+            livePrice: Number(h.livePrice ?? h.currentPrice ?? h.buyPrice),
+          }))
+        );
+      } else {
+        const existing = holdings.find((h) => (h.ticker || '').toUpperCase() === sym);
+        if (existing) {
+          setHoldings((prev) =>
+            prev.map((h) =>
+              (h.ticker || '').toUpperCase() === sym ? { ...h, quantity: h.quantity + 1 } : h
+            )
+          );
+        } else {
+          setHoldings((prev) => [
+            ...prev,
+            {
+              id: data?.id ?? Date.now(),
+              company: stock.company,
+              ticker: sym,
+              quantity: 1,
+              buyPrice,
+              livePrice: buyPrice,
+            },
+          ]);
+        }
+      }
+
+      showSuccessAlert(
+        'Added to Portfolio',
+        `${stock.company} (${sym}) has been saved to your portfolio.`
+      );
+    } catch {
+      showErrorAlert('Network Error', 'Could not reach portfolio service.');
+    } finally {
+      setAddingSymbol(null);
+    }
   };
 
   return (
@@ -127,7 +177,7 @@ const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <div className="market-feed-badge">
               <div className="market-feed-dot" />
-              {isLiveFeed ? 'NSE Live Feed' : 'Market feed demo'}
+              {isLiveFeed ? 'NSE Live Feed' : 'Loading...'}
             </div>
             <button
               className="btn-add-stock"
@@ -148,7 +198,7 @@ const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
                 <div className="section-sub">
                   {isLiveFeed
                     ? `Live NSE stock master and market prices (${stocks.length} stocks)`
-                    : 'Sample NSE stock master and market prices'}
+                    : 'NSE stock master and market prices'}
                 </div>
               </div>
               <input
@@ -177,7 +227,19 @@ const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredStocks.length === 0 ? (
+                  {loadingStocks ? (
+                    <tr>
+                      <td colSpan={6} style={{ textAlign: 'center', padding: '32px 12px', color: '#94a3b8' }}>
+                        Loading stocks from database...
+                      </td>
+                    </tr>
+                  ) : stocks.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} style={{ textAlign: 'center', padding: '32px 12px', color: '#94a3b8' }}>
+                        No data available.
+                      </td>
+                    </tr>
+                  ) : filteredStocks.length === 0 ? (
                     <tr>
                       <td colSpan={6} style={{ textAlign: 'center', padding: '32px 12px', color: '#94a3b8' }}>
                         No stocks match "{searchQuery}".
@@ -200,8 +262,9 @@ const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
                               type="button"
                               className="btn-add-portfolio-row"
                               onClick={() => handleAddToPortfolio(stock)}
+                              disabled={addingSymbol === stock.symbol}
                             >
-                              + Add to portfolio
+                              {addingSymbol === stock.symbol ? 'Adding...' : '+ Add to portfolio'}
                             </button>
                           </td>
                         </tr>

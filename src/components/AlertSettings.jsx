@@ -2,30 +2,32 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import { API_BASE, getAuthHeaders, subscribeToPriceStream } from '../utils/marketFeed';
-import { showSuccessAlert, showWarningAlert } from '../utils/alert';
+import { showSuccessAlert, showWarningAlert, showErrorAlert } from '../utils/alert';
 
-const STORAGE_KEY = 'alertThresholds';
-
-const loadSavedThresholds = () => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : null;
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-  } catch {
-    // ignore storage parse error
-  }
-  return [
-    { id: 1, symbol: 'RELIANCE', upperLimit: 100, lowerLimit: -10, status: 'TRIGGERED' },
-    { id: 2, symbol: 'TCS', upperLimit: 70, lowerLimit: -20, status: 'ACTIVE' },
-  ];
-};
+const ALERTS_API_URL =
+  import.meta.env.VITE_ALERTS_API_URL2 || 'http://10.7.21.93:8085';
 
 const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => {
   const navigate = useNavigate();
   const [selectedSymbol, setSelectedSymbol] = useState('');
   const [upperLimit, setUpperLimit] = useState('');
   const [lowerLimit, setLowerLimit] = useState('');
-  const [thresholds, setThresholds] = useState(loadSavedThresholds);
+  const [thresholds, setThresholds] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [loadingThresholds, setLoadingThresholds] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editingThreshold, setEditingThreshold] = useState(null);
+
+  const resolvedUserId = userEmail || localStorage.getItem('userEmail') || '';
+
+  const mapThreshold = (item) => ({
+    id: item.id ?? Date.now(),
+    stockId: item.stockId ?? null,
+    symbol: (item.tickerSymbol || item.symbol || '').toUpperCase(),
+    upperLimit: item.upperThresholdPercent ?? item.upperLimit ?? null,
+    lowerLimit: item.lowerThresholdPercent ?? item.lowerLimit ?? null,
+    status: (item.status || 'ACTIVE').toUpperCase(),
+  });
 
   useEffect(() => {
     document.body.style.overflow = 'auto';
@@ -36,9 +38,8 @@ const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldin
     };
   }, []);
 
-  // Load holdings from backend if not already populated
+  // Load holdings from backend so dropdown matches MyPortfolio
   useEffect(() => {
-    if (Array.isArray(holdings) && holdings.length > 0) return;
     const controller = new AbortController();
 
     fetch(`${API_BASE}/api/portfolio/holdings`, {
@@ -48,13 +49,47 @@ const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldin
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (Array.isArray(data?.holdings)) {
-          setHoldings(data.holdings);
+          setHoldings(
+            data.holdings.map((h) => ({
+              id: h.id,
+              company: h.company || h.companyName,
+              ticker: h.ticker || h.tickerSymbol,
+              quantity: Number(h.quantity),
+              buyPrice: Number(h.buyPrice),
+              livePrice: Number(h.livePrice ?? h.currentPrice ?? h.buyPrice),
+            }))
+          );
         }
       })
       .catch(() => { });
 
     return () => controller.abort();
-  }, [holdings, setHoldings, userEmail]);
+  }, [setHoldings, userEmail]);
+
+  // Load saved alert thresholds from backend
+  useEffect(() => {
+    if (!resolvedUserId) return;
+    const controller = new AbortController();
+    setLoadingThresholds(true);
+
+    fetch(
+      `${ALERTS_API_URL}/api/v1/alerts/thresholds/users/${encodeURIComponent(resolvedUserId)}`,
+      {
+        headers: getAuthHeaders(resolvedUserId),
+        signal: controller.signal,
+      }
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.thresholds)) {
+          setThresholds(data.thresholds.map(mapThreshold));
+        }
+      })
+      .catch(() => { })
+      .finally(() => setLoadingThresholds(false));
+
+    return () => controller.abort();
+  }, [resolvedUserId]);
 
   // Keep holdings' livePrice synced via Kafka SSE stream
   useEffect(() => {
@@ -69,14 +104,6 @@ const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldin
     });
   }, [setHoldings]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(thresholds));
-    } catch {
-      // ignore storage write error
-    }
-  }, [thresholds]);
-
   const computeStatus = (symbol, upper, lower, fallbackStatus) => {
     const holding = (holdings || []).find(
       (h) => (h.ticker || h.tickerSymbol || '').toUpperCase() === symbol.toUpperCase()
@@ -85,7 +112,7 @@ const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldin
     const bp = Number(holding.buyPrice);
     const lp = Number(holding.livePrice ?? bp);
     const pct = bp > 0 ? ((lp - bp) / bp) * 100 : 0;
-    if (pct >= upper || pct <= lower) return 'TRIGGERED';
+    if ((upper != null && pct >= upper) || (lower != null && pct <= lower)) return 'TRIGGERED';
     return 'ACTIVE';
   };
 
@@ -97,40 +124,190 @@ const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldin
       return;
     }
 
-    const upper = Number(upperLimit);
-    const lower = Number(lowerLimit);
+    const hasUpper = upperLimit.trim() !== '';
+    const hasLower = lowerLimit.trim() !== '';
 
-    if (upperLimit === '' || lowerLimit === '' || isNaN(upper) || isNaN(lower)) {
-      showWarningAlert('Invalid Limits', 'Please enter valid Upper Limit (+%) and Lower Limit (-%) values.');
+    if (!hasUpper && !hasLower) {
+      showWarningAlert('Add Limits', 'Please add at least an upper limit or a lower limit.');
       return;
     }
 
-    if (upper <= lower) {
+    const upper = hasUpper ? Number(upperLimit) : null;
+    const lower = hasLower ? Number(lowerLimit) : null;
+
+    if ((hasUpper && isNaN(upper)) || (hasLower && isNaN(lower))) {
+      showWarningAlert('Invalid Limits', 'Please enter valid numeric limit values.');
+      return;
+    }
+
+    if (hasUpper && hasLower && upper <= lower) {
       showWarningAlert('Invalid Range', 'Upper limit must be greater than lower limit.');
       return;
     }
 
-    const status = computeStatus(selectedSymbol, upper, lower, 'ACTIVE');
+    const sym = selectedSymbol.toUpperCase();
+    const isEditing = Boolean(editingThreshold);
+    const targetStock = editingThreshold?.stockId ?? sym;
+    const url = isEditing
+      ? `${ALERTS_API_URL}/api/v1/alerts/thresholds/users/${encodeURIComponent(resolvedUserId)}/stocks/${targetStock}`
+      : `${ALERTS_API_URL}/api/v1/alerts/thresholds`;
 
-    setThresholds((prev) => {
-      const exists = prev.some((t) => t.symbol.toUpperCase() === selectedSymbol.toUpperCase());
-      if (exists) {
-        return prev.map((t) =>
-          t.symbol.toUpperCase() === selectedSymbol.toUpperCase()
-            ? { ...t, upperLimit: upper, lowerLimit: lower, status }
-            : t
-        );
+    const payload = {
+      userId: resolvedUserId,
+      ...(isEditing && editingThreshold?.stockId != null ? { stockId: editingThreshold.stockId } : {}),
+      tickerSymbol: sym,
+      upperThresholdPercent: upper,
+      lowerThresholdPercent: lower,
+      status: isEditing ? editingThreshold.status || 'ACTIVE' : 'ACTIVE',
+    };
+
+    setSaving(true);
+    try {
+      const res = await fetch(url, {
+        method: isEditing ? 'PUT' : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders(resolvedUserId),
+        },
+        body: JSON.stringify(payload),
+      });
+
+      let data = null;
+      try {
+        data = await res.json();
+      } catch {
+        // Response had no JSON body
       }
-      return [
-        ...prev,
-        { id: Date.now(), symbol: selectedSymbol.toUpperCase(), upperLimit: upper, lowerLimit: lower, status },
-      ];
-    });
 
+      if (!res.ok) {
+        showErrorAlert(
+          isEditing ? 'Update Failed' : 'Save Failed',
+          data?.message || data?.error || 'Failed to save alert threshold.'
+        );
+        return;
+      }
+
+      const saved = mapThreshold({
+        id: data?.id ?? editingThreshold?.id ?? Date.now(),
+        stockId: data?.stockId ?? editingThreshold?.stockId ?? null,
+        tickerSymbol: data?.tickerSymbol || sym,
+        upperThresholdPercent: data?.upperThresholdPercent ?? upper,
+        lowerThresholdPercent: data?.lowerThresholdPercent ?? lower,
+        status: data?.status || payload.status,
+      });
+
+      setThresholds((prev) => {
+        const exists = prev.some((t) => t.symbol.toUpperCase() === saved.symbol);
+        if (exists) {
+          return prev.map((t) =>
+            t.symbol.toUpperCase() === saved.symbol ? { ...t, ...saved } : t
+          );
+        }
+        return [...prev, saved];
+      });
+
+      setEditingThreshold(null);
+      setSelectedSymbol('');
+      setUpperLimit('');
+      setLowerLimit('');
+      await showSuccessAlert(
+        isEditing ? 'Alert Updated' : 'Alert Saved',
+        `Threshold ${isEditing ? 'updated' : 'saved'} for ${saved.symbol}.`
+      );
+    } catch {
+      showErrorAlert('Network Error', 'Cannot reach the alerts server. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSelectSymbol = (symbol) => {
+    setSelectedSymbol(symbol);
+    if (!symbol) {
+      setEditingThreshold(null);
+      setUpperLimit('');
+      setLowerLimit('');
+      return;
+    }
+
+    const existing = thresholds.find(
+      (t) => t.symbol.toUpperCase() === symbol.toUpperCase()
+    );
+    if (existing) {
+      setEditingThreshold(existing);
+      setUpperLimit(existing.upperLimit != null ? String(existing.upperLimit) : '');
+      setLowerLimit(existing.lowerLimit != null ? String(existing.lowerLimit) : '');
+    } else {
+      setEditingThreshold(null);
+      setUpperLimit('');
+      setLowerLimit('');
+    }
+  };
+
+  const startEdit = (threshold) => {
+    setEditingThreshold(threshold);
+    setSelectedSymbol(threshold.symbol);
+    setUpperLimit(threshold.upperLimit != null ? String(threshold.upperLimit) : '');
+    setLowerLimit(threshold.lowerLimit != null ? String(threshold.lowerLimit) : '');
+  };
+
+  const cancelEdit = () => {
+    setEditingThreshold(null);
     setSelectedSymbol('');
     setUpperLimit('');
     setLowerLimit('');
-    await showSuccessAlert('Alert Saved', `Threshold saved for ${selectedSymbol.toUpperCase()}.`);
+  };
+
+  const toggleAlertStatus = async (threshold) => {
+    const nextStatus = threshold.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    const targetStock = threshold.stockId ?? threshold.symbol;
+
+    try {
+      const res = await fetch(
+        `${ALERTS_API_URL}/api/v1/alerts/thresholds/users/${encodeURIComponent(resolvedUserId)}/stocks/${targetStock}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            ...getAuthHeaders(resolvedUserId),
+          },
+          body: JSON.stringify({
+            userId: resolvedUserId,
+            ...(threshold.stockId != null ? { stockId: threshold.stockId } : {}),
+            tickerSymbol: threshold.symbol,
+            upperThresholdPercent: threshold.upperLimit,
+            lowerThresholdPercent: threshold.lowerLimit,
+            status: nextStatus,
+          }),
+        }
+      );
+
+      let data = null;
+      try {
+        data = await res.json();
+      } catch {
+        // Response had no JSON body
+      }
+
+      if (!res.ok) {
+        showErrorAlert(
+          'Status Update Failed',
+          data?.message || data?.error || 'Failed to update alert status.'
+        );
+        return;
+      }
+
+      const updatedStatus = (data?.status || nextStatus).toUpperCase();
+      setThresholds((prev) =>
+        prev.map((t) =>
+          t.symbol.toUpperCase() === threshold.symbol.toUpperCase()
+            ? { ...t, status: updatedStatus }
+            : t
+        )
+      );
+    } catch {
+      showErrorAlert('Network Error', 'Cannot reach the alerts server. Please try again.');
+    }
   };
 
   const safeHoldings = Array.isArray(holdings) ? holdings : [];
@@ -173,7 +350,8 @@ const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldin
                   id="alert-holding-select"
                   className="alert-input"
                   value={selectedSymbol}
-                  onChange={(e) => setSelectedSymbol(e.target.value)}
+                  onChange={(e) => handleSelectSymbol(e.target.value)}
+                  disabled={saving}
                 >
                   <option value="">Select holding...</option>
                   {safeHoldings.map((h) => {
@@ -218,15 +396,37 @@ const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldin
                 />
               </div>
 
-              <button type="submit" className="alert-save-btn">
-                SAVE
-              </button>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button type="submit" className="alert-save-btn" disabled={saving}>
+                  {saving ? 'SAVING...' : editingThreshold ? 'UPDATE' : 'SAVE'}
+                </button>
+                {editingThreshold && (
+                  <button
+                    type="button"
+                    className="btn-upload-excel"
+                    onClick={cancelEdit}
+                    disabled={saving}
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
             </form>
           </div>
 
           {/* Active Thresholds Card */}
           <div className="portfolio-main-card">
-            <div className="section-title" style={{ marginBottom: 14 }}>Active Thresholds</div>
+            <div className="stock-market-card-top" style={{ marginBottom: 14 }}>
+              <div className="section-title">Active Thresholds</div>
+              <input
+                type="text"
+                className="stock-search-input"
+                placeholder="Search stock symbol..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search active thresholds"
+              />
+            </div>
             <div style={{ overflowX: 'auto' }}>
               <table className="dash-table">
                 <thead>
@@ -235,35 +435,77 @@ const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldin
                     <th style={{ textTransform: 'none' }}>Upper Boundary</th>
                     <th style={{ textTransform: 'none' }}>Lower Boundary</th>
                     <th style={{ textTransform: 'none' }}>Status</th>
+                    <th style={{ textTransform: 'none' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {thresholds.length === 0 ? (
+                  {loadingThresholds ? (
                     <tr>
-                      <td colSpan={4} className="empty-state">
+                      <td colSpan={5} className="empty-state">
+                        Loading alert thresholds...
+                      </td>
+                    </tr>
+                  ) : thresholds.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="empty-state">
                         No alert thresholds configured yet.
                       </td>
                     </tr>
-                  ) : (
-                    thresholds.map((t) => {
-                      const liveStatus = computeStatus(t.symbol, t.upperLimit, t.lowerLimit, t.status);
-                      const isTriggered = liveStatus === 'TRIGGERED';
+                  ) : (() => {
+                    const q = searchQuery.trim().toLowerCase();
+                    const visibleThresholds = q
+                      ? thresholds.filter((t) => t.symbol.toLowerCase().includes(q))
+                      : thresholds;
+
+                    if (visibleThresholds.length === 0) {
+                      return (
+                        <tr>
+                          <td colSpan={5} className="empty-state">
+                            No thresholds match "{searchQuery}".
+                          </td>
+                        </tr>
+                      );
+                    }
+
+                    return visibleThresholds.map((t) => {
+                      const isActive = t.status === 'ACTIVE';
                       return (
                         <tr key={t.id || t.symbol}>
                           <td className="stock-market-company">{t.symbol}</td>
                           <td className="gain-text">
-                            {t.upperLimit >= 0 ? `+${t.upperLimit}%` : `${t.upperLimit}%`}
+                            {t.upperLimit == null
+                              ? '—'
+                              : t.upperLimit >= 0
+                                ? `+${t.upperLimit}%`
+                                : `${t.upperLimit}%`}
                           </td>
-                          <td className="loss-text">{t.lowerLimit}%</td>
+                          <td className="loss-text">
+                            {t.lowerLimit == null ? '—' : `${t.lowerLimit}%`}
+                          </td>
                           <td>
-                            <span className={`status-pill ${isTriggered ? 'triggered' : 'active'}`}>
-                              {liveStatus}
-                            </span>
+                            <button
+                              type="button"
+                              className={`status-pill status-pill-btn ${isActive ? 'active' : 'inactive'}`}
+                              onClick={() => toggleAlertStatus(t)}
+                              title={isActive ? 'Click to disable alert' : 'Click to enable alert'}
+                              aria-label={`Toggle ${t.symbol} alert status`}
+                            >
+                              {t.status}
+                            </button>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="action-edit"
+                              onClick={() => startEdit(t)}
+                            >
+                              Edit
+                            </button>
                           </td>
                         </tr>
                       );
-                    })
-                  )}
+                    });
+                  })()}
                 </tbody>
               </table>
             </div>

@@ -69,6 +69,11 @@ const Signup = ({ onUserLogin }) => {
       return;
     }
 
+    if (!/^[A-Z]/.test(fullName.trim())) {
+      showWarningAlert('Invalid Name', 'Full name must start with a capital letter (A-Z).');
+      return;
+    }
+
     if (password !== confirmPassword) {
       showWarningAlert('Password Mismatch', 'Passwords do not match. Please re-enter your password.');
       return;
@@ -259,3 +264,4 @@ const Signup = ({ onUserLogin }) => {
 };
 
 export default Signup;
+
