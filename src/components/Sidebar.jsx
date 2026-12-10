@@ -86,6 +86,7 @@ const Sidebar = ({ userName, userEmail, onLogout }) => {
   const location = useLocation();
   const [isHidden, setIsHidden] = useState(() => localStorage.getItem('sidebarHidden') === 'true');
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
   const initials = userName ? userName.slice(0, 2).toUpperCase() : 'U';
 
   const toggleTheme = () => {
@@ -159,13 +160,45 @@ const Sidebar = ({ userName, userEmail, onLogout }) => {
 
       {/* User + Logout */}
       <div className="sidebar-footer">
-        <div className="sidebar-user">
+        <div
+          className="sidebar-user"
+          onClick={() => setShowMobileMenu((prev) => !prev)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') setShowMobileMenu((prev) => !prev);
+          }}
+          title="Account & Settings"
+        >
           <div className="sidebar-avatar">{initials}</div>
           <div style={{ overflow: 'hidden' }}>
             <div className="sidebar-username">{userName || 'User'}</div>
             <div className="sidebar-useremail">{userEmail || ''}</div>
           </div>
         </div>
+        {showMobileMenu && (
+          <div className="mobile-user-popover">
+            <div className="mobile-user-popover-header">
+              <div className="mobile-user-popover-name">{userName || 'User'}</div>
+              {userEmail && <div className="mobile-user-popover-email">{userEmail}</div>}
+            </div>
+            <button
+              type="button"
+              className="mobile-user-popover-btn"
+              onClick={toggleTheme}
+            >
+              {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+              <span>{theme === 'dark' ? 'Light theme' : 'Dark theme'}</span>
+            </button>
+            <button
+              type="button"
+              className="mobile-user-popover-btn is-logout"
+              onClick={onLogout}
+            >
+              Logout
+            </button>
+          </div>
+        )}
         <button
           type="button"
           className="sidebar-theme-btn"

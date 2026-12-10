@@ -3,7 +3,8 @@
    ======================================================== */
 
 /* Auth pages manage their own overflow via JS useEffect in components */
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
 }
@@ -73,12 +74,15 @@ html, body {
   justify-content: center;
   padding: 2rem 1.5rem;
   overflow-y: auto;
-  scrollbar-width: none;        /* Firefox */
-  -ms-overflow-style: none;     /* IE / Edge */
+  scrollbar-width: none;
+  /* Firefox */
+  -ms-overflow-style: none;
+  /* IE / Edge */
 }
 
 .auth-form-pane::-webkit-scrollbar {
-  display: none;                /* Chrome / Safari */
+  display: none;
+  /* Chrome / Safari */
 }
 
 .auth-split-layout .row {
@@ -307,11 +311,6 @@ html, body {
     margin-right: 0;
   }
 
-  .auth-split-layout .row > * {
-    padding-left: 0;
-    padding-right: 0;
-  }
-
   .auth-hero-pane {
     height: auto;
     min-height: 160px;
@@ -329,7 +328,7 @@ html, body {
 
   .auth-form-pane {
     height: auto;
-    padding: 1.75rem 1.5rem;
+    padding: 1.75rem 1.5rem 2.5rem !important;
     overflow-y: visible;
   }
 
@@ -337,13 +336,14 @@ html, body {
     max-width: 460px;
     width: 100%;
     margin: 0 auto;
+    padding: 0 0.25rem;
   }
 }
 
 @media (max-width: 575.98px) {
   .auth-hero-pane {
     min-height: 120px;
-    padding: 1.25rem 1rem !important;
+    padding: 1.25rem 1.25rem !important;
   }
 
   .auth-hero-pane .mb-4 {
@@ -361,7 +361,7 @@ html, body {
   }
 
   .auth-form-pane {
-    padding: 1.25rem 1rem 2rem;
+    padding: 1.5rem 1.25rem 2.5rem !important;
   }
 
   .auth-main-title {
