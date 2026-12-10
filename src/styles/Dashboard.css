@@ -283,6 +283,8 @@ body,
 .dashboard-content {
   padding: 24px 28px;
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .page-heading {
@@ -1949,6 +1951,10 @@ body,
     width: 100%;
   }
 
+  .sidebar.is-hidden + .dashboard-main .dashboard-topbar {
+    padding-left: 58px;
+  }
+
   .dashboard-topbar {
     height: auto;
     min-height: 56px;
@@ -1959,6 +1965,16 @@ body,
 
   .dashboard-content {
     padding: 14px;
+  }
+
+  .stat-card {
+    padding: 14px;
+    min-width: 0;
+  }
+
+  .stat-card-value {
+    font-size: 1.25rem;
+    word-break: break-word;
   }
 
   .page-heading,
@@ -2003,6 +2019,13 @@ body,
     -webkit-overflow-scrolling: touch;
   }
 
+  .dash-table th,
+  .dash-table td {
+    white-space: nowrap;
+    padding: 10px;
+    font-size: 0.78rem;
+  }
+
   .table-pagination {
     flex-direction: column;
     align-items: stretch;
@@ -2013,6 +2036,8 @@ body,
   .modal-box {
     width: calc(100% - 28px);
     max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
     padding: 20px;
     margin: 0 14px;
   }
@@ -2074,5 +2099,12 @@ body,
   .portfolio-main-card,
   .profile-settings-card {
     padding: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .stat-cards-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 }

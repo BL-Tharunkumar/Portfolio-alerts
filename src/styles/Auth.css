@@ -295,6 +295,7 @@ html, body {
     height: auto;
     min-height: 100vh;
     overflow-y: auto;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
   }
 
@@ -302,17 +303,34 @@ html, body {
     flex-wrap: wrap;
     overflow: visible;
     min-height: auto;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .auth-split-layout .row > * {
+    padding-left: 0;
+    padding-right: 0;
   }
 
   .auth-hero-pane {
     height: auto;
-    min-height: 220px;
-    padding: 2rem 1.5rem !important;
+    min-height: 160px;
+    padding: 1.5rem 1.5rem !important;
+  }
+
+  .auth-hero-pane .my-auto {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  .hero-footer {
+    display: none;
   }
 
   .auth-form-pane {
     height: auto;
-    padding: 2rem 1.5rem;
+    padding: 1.75rem 1.5rem;
+    overflow-y: visible;
   }
 
   .auth-form-container {
@@ -324,25 +342,30 @@ html, body {
 
 @media (max-width: 575.98px) {
   .auth-hero-pane {
-    min-height: 170px;
-    padding: 1.5rem 1.25rem !important;
+    min-height: 120px;
+    padding: 1.25rem 1rem !important;
+  }
+
+  .auth-hero-pane .mb-4 {
+    margin-bottom: 0.75rem !important;
   }
 
   .hero-heading {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     line-height: 1.25;
   }
 
+  .hero-description,
   .hero-subtext {
-    font-size: 0.88rem;
+    font-size: 0.84rem;
   }
 
   .auth-form-pane {
-    padding: 1.5rem 1rem;
+    padding: 1.25rem 1rem 2rem;
   }
 
   .auth-main-title {
-    font-size: 1.45rem;
+    font-size: 1.4rem;
   }
 
   .auth-modern-input {
