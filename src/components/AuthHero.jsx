@@ -5,9 +5,11 @@ const AuthHero = () => {
     <div className="auth-hero-pane d-flex flex-column justify-content-between p-4 p-md-5">
       {/* Top Left Brand */}
       <div className="d-flex align-items-center gap-2 mb-4">
-        <div className="brand-logo-badge d-flex align-items-center justify-content-center">
-          P
-        </div>
+        <img
+          src="/App_Icon1.png"
+          alt="Portfolio Alerts"
+          className="brand-logo-badge"
+        />
         <span className="text-white fw-bold fs-5 tracking-tight">Portfolio Alerts</span>
       </div>
 

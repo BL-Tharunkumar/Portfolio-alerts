@@ -7,6 +7,7 @@ import MyPortfolio from './components/MyPortfolio';
 import StockMarket from './components/StockMarket';
 import UploadPortfolio from './components/UploadPortfolio';
 import AlertSettings from './components/AlertSettings';
+import LiveMonitor from './components/LiveMonitor';
 import ProfileSettings from './components/ProfileSettings';
 import './styles/Auth.css';
 import './styles/Dashboard.css';
@@ -109,6 +110,7 @@ function App() {
       <Route path="/stock-market" element={<ProtectedRoute><StockMarket     {...dashProps} /></ProtectedRoute>} />
       <Route path="/upload-portfolio" element={<ProtectedRoute><UploadPortfolio {...dashProps} /></ProtectedRoute>} />
       <Route path="/alert-settings" element={<ProtectedRoute><AlertSettings {...dashProps} /></ProtectedRoute>} />
+      <Route path="/live-monitor" element={<ProtectedRoute><LiveMonitor {...dashProps} /></ProtectedRoute>} />
       <Route path="/profile" element={<ProtectedRoute><ProfileSettings {...dashProps} onProfileUpdate={handleProfileUpdate} /></ProtectedRoute>} />
 
       {/* Old /portfolio redirect */}

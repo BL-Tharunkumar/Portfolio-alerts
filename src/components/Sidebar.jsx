@@ -64,6 +64,13 @@ const Icons = {
       <path d="M13.73 21a2 2 0 0 1-3.46 0" />
     </svg>
   ),
+  monitor: (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="2" y1="12" x2="22" y2="12" />
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+    </svg>
+  ),
   profile: (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
@@ -78,6 +85,7 @@ const NAV_ITEMS = [
   { label: 'Stock Market', path: '/stock-market', icon: 'chart' },
   { label: 'Upload Portfolio', path: '/upload-portfolio', icon: 'upload' },
   { label: 'Alert Settings', path: '/alert-settings', icon: 'bell' },
+  { label: 'Live Monitor', path: '/live-monitor', icon: 'monitor' },
   { label: 'Profile Settings', path: '/profile', icon: 'profile' },
 ];
 
@@ -121,7 +129,11 @@ const Sidebar = ({ userName, userEmail, onLogout }) => {
       <aside className={`sidebar${isHidden ? ' is-hidden' : ''}`}>
         {/* Brand */}
         <div className="sidebar-brand" onClick={() => navigate('/home')}>
-          <div className="sidebar-logo">P</div>
+          <img
+            src="/App_Icon1.png"
+            alt="Portfolio Alerts"
+            className="sidebar-logo"
+          />
           <div style={{ flex: 1 }}>
             <div className="sidebar-brand-name">Portfolio</div>
             <div className="sidebar-brand-name">Alerts</div>
@@ -140,44 +152,44 @@ const Sidebar = ({ userName, userEmail, onLogout }) => {
           </button>
         </div>
 
-      {/* Workspace Label */}
-      <div className="sidebar-workspace-label">WORKSPACE</div>
+        {/* Workspace Label */}
+        <div className="sidebar-workspace-label">WORKSPACE</div>
 
-      {/* Nav Items */}
-      <nav className="sidebar-nav">
-        {NAV_ITEMS.map((item) => (
-          <button
-            key={item.path}
-            className={`sidebar-nav-item${location.pathname === item.path ? ' active' : ''}`}
-            onClick={() => navigate(item.path)}
-          >
-            <span className="sidebar-nav-icon">{Icons[item.icon]}</span>
-            {item.label}
-          </button>
-        ))}
-      </nav>
+        {/* Nav Items */}
+        <nav className="sidebar-nav">
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.path}
+              className={`sidebar-nav-item${location.pathname === item.path ? ' active' : ''}`}
+              onClick={() => navigate(item.path)}
+            >
+              <span className="sidebar-nav-icon">{Icons[item.icon]}</span>
+              {item.label}
+            </button>
+          ))}
+        </nav>
 
-      {/* User + Logout */}
-      <div className="sidebar-footer">
-        <div className="sidebar-user">
-          <div className="sidebar-avatar">{initials}</div>
-          <div style={{ overflow: 'hidden' }}>
-            <div className="sidebar-username">{userName || 'User'}</div>
-            <div className="sidebar-useremail">{userEmail || ''}</div>
+        {/* User + Logout */}
+        <div className="sidebar-footer">
+          <div className="sidebar-user">
+            <div className="sidebar-avatar">{initials}</div>
+            <div style={{ overflow: 'hidden' }}>
+              <div className="sidebar-username">{userName || 'User'}</div>
+              <div className="sidebar-useremail">{userEmail || ''}</div>
+            </div>
           </div>
+          <button
+            type="button"
+            className="sidebar-theme-btn"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          >
+            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            <span>{theme === 'dark' ? 'Light theme' : 'Dark theme'}</span>
+          </button>
+          <button className="sidebar-logout-btn" onClick={onLogout}>Logout</button>
         </div>
-        <button
-          type="button"
-          className="sidebar-theme-btn"
-          onClick={toggleTheme}
-          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-        >
-          {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-          <span>{theme === 'dark' ? 'Light theme' : 'Dark theme'}</span>
-        </button>
-        <button className="sidebar-logout-btn" onClick={onLogout}>Logout</button>
-      </div>
-    </aside>
+      </aside>
     </>
   );
 };

@@ -138,7 +138,6 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
         const res = await fetch(`${API_BASE}/api/stocks/prices`);
         if (!res.ok) return;
         const data = await res.json();
-        console.log("Data", data);
 
         if (Array.isArray(data) && data.length > 0) {
           const priceMap = {};
@@ -225,12 +224,12 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
     setForm(
       first
         ? {
-            company: first.company,
-            ticker: first.symbol,
-            quantity: '1',
-            buyPrice: String(first.price || ''),
-            livePrice: String(first.price || ''),
-          }
+          company: first.company,
+          ticker: first.symbol,
+          quantity: '1',
+          buyPrice: String(first.price || ''),
+          livePrice: String(first.price || ''),
+        }
         : EMPTY_FORM
     );
     setEditingId(null);
