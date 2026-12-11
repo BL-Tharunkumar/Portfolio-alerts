@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
+import Topbar from './Topbar';
 import { API_BASE, getAuthHeaders } from '../utils/marketFeed';
 
 const IMPORTANT_SYMBOLS = ['RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'ICICIBANK', 'SBIN', 'BHARTIARTL'];
@@ -175,23 +176,7 @@ const Home = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => 
       <Sidebar userName={userName} userEmail={userEmail} onLogout={onLogout} />
 
       <div className="dashboard-main">
-        <div className="dashboard-topbar">
-          <div className="dashboard-breadcrumb">
-            Portfolio workspace / <span>Home</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div className="market-feed-badge">
-              <div className="market-feed-dot" />
-              NSE Live Feed
-            </div>
-            <button
-              className="btn-add-stock"
-              onClick={() => navigate('/my-portfolio', { state: { openAddModal: true } })}
-            >
-              + Add stock
-            </button>
-          </div>
-        </div>
+        <Topbar title="Home" />
 
         <div className="dashboard-content">
           <h1 className="page-heading">Market overview</h1>

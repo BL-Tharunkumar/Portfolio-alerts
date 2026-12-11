@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
+import Topbar from './Topbar';
 import Pagination from './Pagination';
 import { API_BASE, getAuthHeaders, subscribeToPriceStream } from '../utils/marketFeed';
 import { showSuccessAlert, showErrorAlert } from '../utils/alert';
@@ -11,7 +11,6 @@ const fmt = (val) => {
 };
 
 const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) => {
-  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [stocks, setStocks] = useState([]);
   const [loadingStocks, setLoadingStocks] = useState(true);
@@ -30,41 +29,72 @@ const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
     };
   }, []);
 
-  // Fetch real-time NSE stocks once on mount
+  // Fetch real-time NSE stocks on mount + auto-refresh every 5 seconds (like Home.jsx)
   useEffect(() => {
+    let active = true;
     const controller = new AbortController();
 
     const loadStocks = async () => {
       try {
         const res = await fetch(`${API_BASE}/api/stocks/prices`, { signal: controller.signal });
-        if (!res.ok) return;
+        if (!res.ok || !active) return;
         const data = await res.json();
 
-        if (Array.isArray(data)) {
-          setStocks(data);
+        if (active && Array.isArray(data)) {
+          setStocks((prev) => {
+            if (prev.length === 0) return data;
+            const prevMap = new Map(
+              prev.map((s) => [(s.symbol || s.tickerSymbol || '').toUpperCase(), s])
+            );
+            return data.map((item) => {
+              const sym = (item.symbol || item.tickerSymbol || '').toUpperCase();
+              const nextPrice = Number(item.price ?? item.currentPrice ?? 0);
+              const old = prevMap.get(sym);
+              const oldPrice = Number(old?.price ?? old?.currentPrice ?? 0);
+              const nextChange =
+                item.change != null
+                  ? item.change
+                  : oldPrice > 0 && nextPrice > 0 && oldPrice !== nextPrice
+                    ? ((nextPrice - oldPrice) / oldPrice) * 100
+                    : old?.change ?? item.change;
+              return { ...item, change: nextChange };
+            });
+          });
           setIsLiveFeed(data.length > 0);
         }
       } catch {
         // Ignore abort or transient network errors
       } finally {
-        setLoadingStocks(false);
+        if (active) setLoadingStocks(false);
       }
     };
 
     loadStocks();
-    return () => controller.abort();
+    const timer = setInterval(loadStocks, 5000);
+
+    return () => {
+      active = false;
+      controller.abort();
+      clearInterval(timer);
+    };
   }, []);
 
-  // Real-time SSE stream listener for all NSE stocks
+  // Real-time SSE stream listener for all NSE stocks (updates price & change)
   useEffect(() => {
     return subscribeToPriceStream(({ symbol, price, change }) => {
       setIsLiveFeed(true);
       setStocks((prev) =>
-        prev.map((s) =>
-          (s.symbol || s.tickerSymbol || '').toUpperCase() === symbol
-            ? { ...s, price, change: change ?? s.change }
-            : s
-        )
+        prev.map((s) => {
+          if ((s.symbol || s.tickerSymbol || '').toUpperCase() !== symbol) return s;
+          const prevPrice = Number(s.price ?? s.currentPrice ?? 0);
+          const computedChange =
+            change != null
+              ? change
+              : prevPrice > 0 && prevPrice !== price
+                ? ((price - prevPrice) / prevPrice) * 100
+                : s.change;
+          return { ...s, price, change: computedChange };
+        })
       );
     });
   }, []);
@@ -169,24 +199,10 @@ const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
       <Sidebar userName={userName} userEmail={userEmail} onLogout={onLogout} />
 
       <div className="dashboard-main">
-        {/* Top Bar */}
-        <div className="dashboard-topbar">
-          <div className="dashboard-breadcrumb">
-            Portfolio workspace / <span>Stock Market</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div className="market-feed-badge">
-              <div className="market-feed-dot" />
-              {isLiveFeed ? 'NSE Live Feed' : 'Loading...'}
-            </div>
-            <button
-              className="btn-add-stock"
-              onClick={() => navigate('/my-portfolio', { state: { openAddModal: true } })}
-            >
-              + Add stock
-            </button>
-          </div>
-        </div>
+        <Topbar
+          title="Stock Market"
+          feedLabel={isLiveFeed ? 'NSE Live Feed' : 'Loading...'}
+        />
 
         <div className="dashboard-content">
           <h1 className="page-heading">Stock Market</h1>

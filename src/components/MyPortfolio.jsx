@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
+import Topbar from './Topbar';
 import Pagination from './Pagination';
 import { API_BASE, subscribeToPriceStream, uploadPortfolioExcel } from '../utils/marketFeed';
 import { showSuccessAlert, showErrorAlert, showWarningAlert } from '../utils/alert';
@@ -225,12 +226,12 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
     setForm(
       first
         ? {
-            company: first.company,
-            ticker: first.symbol,
-            quantity: '1',
-            buyPrice: String(first.price || ''),
-            livePrice: String(first.price || ''),
-          }
+          company: first.company,
+          ticker: first.symbol,
+          quantity: '1',
+          buyPrice: String(first.price || ''),
+          livePrice: String(first.price || ''),
+        }
         : EMPTY_FORM
     );
     setEditingId(null);
@@ -322,6 +323,7 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
           }),
         });
         const data = await res.json().catch(() => ({}));
+
         if (!res.ok) {
           showErrorAlert('Add Failed', data.message || 'Could not save holding.');
           return;
@@ -419,6 +421,7 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
     }
   };
 
+  console.log(holdings, "holdings");
 
   return (
     <div className="dashboard-layout">
@@ -426,21 +429,11 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
 
 
       <div className="dashboard-main">
-        {/* ── Top Bar ── */}
-        <div className="dashboard-topbar">
-          <div className="dashboard-breadcrumb">
-            Portfolio workspace / <span>My Portfolio</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div className="market-feed-badge">
-              <div className="market-feed-dot" />
-              {isLiveFeed ? 'NSE Live Feed' : 'Live DB Connected'}
-            </div>
-            <button className="btn-add-stock" onClick={openAdd}>
-              + Add stock
-            </button>
-          </div>
-        </div>
+        <Topbar
+          title="My Portfolio"
+          feedLabel={isLiveFeed ? 'NSE Live Feed' : 'Live DB Connected'}
+          onAddStock={openAdd}
+        />
 
 
         <div className="dashboard-content">

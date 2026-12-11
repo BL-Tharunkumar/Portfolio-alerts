@@ -2198,3 +2198,230 @@ body,
     left: 62px;
   }
 }
+
+
+/* ============================================================
+   ALERT HISTORY CARDS
+   ============================================================ */
+.alert-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.alert-history-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.alert-history-content {
+  min-width: 0;
+}
+
+.alert-history-msg {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.4;
+}
+
+.alert-history-time {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.alert-history-close {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  font-size: 0.95rem;
+  line-height: 1;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.alert-history-close:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+[data-theme="dark"] .alert-history-card {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .alert-history-msg {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .alert-history-time,
+[data-theme="dark"] .alert-history-close {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .alert-history-close:hover {
+  background: #1e293b;
+  color: #f1f5f9;
+}
+
+
+/* ============================================================
+   TOPBAR BELL NOTIFICATION DROPDOWN
+   ============================================================ */
+.topbar-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.topbar-bell-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.topbar-bell-btn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.topbar-bell-btn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.topbar-bell-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar-bell-card {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 340px;
+  max-width: calc(100vw - 28px);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+  z-index: 200;
+}
+
+.topbar-bell-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.topbar-bell-card-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.topbar-bell-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.topbar-bell-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.topbar-bell-empty {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  text-align: center;
+  padding: 16px 8px;
+}
+
+[data-theme="dark"] .topbar-bell-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .topbar-bell-btn:hover {
+  background: #334155;
+}
+
+[data-theme="dark"] .topbar-bell-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .topbar-bell-card-header {
+  border-bottom-color: #334155;
+}
+
+[data-theme="dark"] .topbar-bell-card-title {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .topbar-bell-item {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+@media (max-width: 600px) {
+  .topbar-right-actions {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .topbar-bell-card {
+    right: -40px;
+    width: 290px;
+  }
+}

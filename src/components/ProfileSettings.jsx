@@ -3,6 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Sidebar from './Sidebar';
+import Topbar from './Topbar';
 import PasswordInput from './PasswordInput';
 import { showSuccessAlert, showWarningAlert } from '../utils/alert';
 
@@ -213,12 +214,7 @@ const ProfileSettings = ({ userName, userEmail, onLogout, onProfileUpdate }) => 
       <Sidebar userName={userName} userEmail={userEmail} onLogout={onLogout} />
 
       <div className="dashboard-main">
-        {/* Top Bar */}
-        <div className="dashboard-topbar">
-          <div className="dashboard-breadcrumb">
-            Dashboard / <span>Profile</span>
-          </div>
-        </div>
+        <Topbar title="Profile" />
 
         <div className="dashboard-content">
           <div className="profile-settings-card">

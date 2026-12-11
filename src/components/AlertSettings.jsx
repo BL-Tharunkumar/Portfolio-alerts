@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
+import Topbar from './Topbar';
 import { API_BASE, getAuthHeaders, subscribeToPriceStream } from '../utils/marketFeed';
 import { showSuccessAlert, showWarningAlert, showErrorAlert } from '../utils/alert';
 
@@ -8,7 +8,6 @@ const ALERTS_API_URL =
   import.meta.env.VITE_ALERTS_API_URL2 || 'http://10.7.21.93:8085';
 
 const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => {
-  const navigate = useNavigate();
   const [selectedSymbol, setSelectedSymbol] = useState('');
   const [upperLimit, setUpperLimit] = useState('');
   const [lowerLimit, setLowerLimit] = useState('');
@@ -317,24 +316,7 @@ const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldin
       <Sidebar userName={userName} userEmail={userEmail} onLogout={onLogout} />
 
       <div className="dashboard-main">
-        {/* Top Bar */}
-        <div className="dashboard-topbar">
-          <div className="dashboard-breadcrumb">
-            Portfolio workspace / <span>Alert Settings</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div className="market-feed-badge">
-              <div className="market-feed-dot" />
-              NSE Live Feed
-            </div>
-            <button
-              className="btn-add-stock"
-              onClick={() => navigate('/my-portfolio', { state: { openAddModal: true } })}
-            >
-              + Add stock
-            </button>
-          </div>
-        </div>
+        <Topbar title="Alert Settings" />
 
         <div className="dashboard-content">
           <h1 className="page-heading">Alert Settings</h1>

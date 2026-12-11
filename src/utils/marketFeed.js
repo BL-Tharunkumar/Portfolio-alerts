@@ -14,17 +14,20 @@ export const subscribeToPriceStream = (onPriceUpdate) => {
   let es;
   try {
     es = new EventSource(`${API_BASE}/api/stocks/prices/stream`);
-    es.addEventListener('price-update', (event) => {
+    const handleEvent = (event) => {
       try {
         const updated = JSON.parse(event.data);
         const symbol = (updated.symbol || updated.tickerSymbol || '').toUpperCase();
         const price = Number(updated.price ?? updated.currentPrice);
+        const change = updated.change ?? updated.changePercent ?? updated.pctChange;
         if (!symbol || isNaN(price) || price <= 0) return;
-        onPriceUpdate({ symbol, price, change: updated.change });
+        onPriceUpdate({ symbol, price, change });
       } catch {
         // Ignore malformed event
       }
-    });
+    };
+    es.addEventListener('price-update', handleEvent);
+    es.onmessage = handleEvent;
   } catch {
     // Ignore if EventSource unavailable
   }

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
+import Topbar from './Topbar';
 import { API_BASE, getAuthHeaders, uploadPortfolioExcel } from '../utils/marketFeed';
 import { showSuccessAlert, showErrorAlert, showWarningAlert } from '../utils/alert';
 
@@ -88,24 +89,7 @@ const UploadPortfolio = ({ userName, userEmail, onLogout, setHoldings }) => {
       <Sidebar userName={userName} userEmail={userEmail} onLogout={onLogout} />
 
       <div className="dashboard-main">
-        {/* Top Bar */}
-        <div className="dashboard-topbar">
-          <div className="dashboard-breadcrumb">
-            Portfolio workspace / <span>Upload Portfolio</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div className="market-feed-badge">
-              <div className="market-feed-dot" />
-              Market feed
-            </div>
-            <button
-              className="btn-add-stock"
-              onClick={() => navigate('/my-portfolio', { state: { openAddModal: true } })}
-            >
-              + Add stock
-            </button>
-          </div>
-        </div>
+        <Topbar title="Upload Portfolio" feedLabel="Market feed" />
 
         <div className="dashboard-content">
           <h1 className="page-heading">Upload Portfolio</h1>
