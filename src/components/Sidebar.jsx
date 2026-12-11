@@ -70,6 +70,13 @@ const Icons = {
       <polyline points="12 6 12 12 16 14" />
     </svg>
   ),
+  monitor: (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="2" y1="12" x2="22" y2="12" />
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+    </svg>
+  ),
   profile: (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
@@ -84,6 +91,7 @@ const NAV_ITEMS = [
   { label: 'Stock Market', path: '/stock-market', icon: 'chart' },
   { label: 'Upload Portfolio', path: '/upload-portfolio', icon: 'upload' },
   { label: 'Alert Settings', path: '/alert-settings', icon: 'bell' },
+  { label: 'Live Monitor', path: '/live-monitor', icon: 'monitor' },
   { label: 'Alert History', path: '/alert-history', icon: 'history' },
   { label: 'Profile Settings', path: '/profile', icon: 'profile' },
 ];
