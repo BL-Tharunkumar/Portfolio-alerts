@@ -77,6 +77,11 @@ const Icons = {
       <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
     </svg>
   ),
+  health: (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 2v20M2 12h20" />
+    </svg>
+  ),
   profile: (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
@@ -93,6 +98,7 @@ const NAV_ITEMS = [
   { label: 'Alert Settings', path: '/alert-settings', icon: 'bell' },
   { label: 'Live Monitor', path: '/live-monitor', icon: 'monitor' },
   { label: 'Alert History', path: '/alert-history', icon: 'history' },
+  { label: 'Portfolio Health', path: '/portfolio-health', icon: 'health' },
   { label: 'Profile Settings', path: '/profile', icon: 'profile' },
 ];
 

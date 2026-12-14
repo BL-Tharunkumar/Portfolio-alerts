@@ -2425,3 +2425,167 @@ body,
     width: 290px;
   }
 }
+
+
+/* ============================================================
+   PORTFOLIO HEALTH PAGE (US11)
+   ============================================================ */
+.health-info-banner {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 0.8rem;
+  margin-bottom: 18px;
+}
+
+.health-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.health-alloc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.health-alloc-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  margin-bottom: 6px;
+}
+
+.health-alloc-symbol {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.health-alloc-val {
+  color: #475569;
+  font-size: 0.78rem;
+}
+
+.health-alloc-bar-bg {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.health-alloc-bar-fill {
+  height: 100%;
+  background: #2563eb;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.health-obs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.health-obs-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.health-obs-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.health-obs-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #fef3c7;
+  color: #d97706;
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.health-obs-text {
+  font-size: 0.82rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.whatif-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.whatif-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.whatif-metric-label {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.whatif-metric-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+[data-theme="dark"] .health-info-banner {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .health-alloc-symbol,
+[data-theme="dark"] .whatif-metric-value {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .health-alloc-val,
+[data-theme="dark"] .health-obs-text {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .health-alloc-bar-bg {
+  background: #1e293b;
+}
+
+[data-theme="dark"] .health-obs-item {
+  border-bottom-color: #1e293b;
+}
+
+@media (max-width: 900px) {
+  .health-two-col,
+  .whatif-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .whatif-summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .whatif-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}

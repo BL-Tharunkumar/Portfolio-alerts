@@ -12,26 +12,24 @@ const fmt = (val) => {
   return '₹' + Number(val).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
 
-const CHART_DATA = [
-  { time: '09:55', v: 27180 }, { time: '10:15', v: 27050 },
-  { time: '10:35', v: 27220 }, { time: '11:00', v: 27340 },
-  { time: '11:30', v: 27410 }, { time: '12:00', v: 27370 },
-  { time: '12:30', v: 27510 }, { time: '13:00', v: 27620 },
-  { time: '13:30', v: 27690 }, { time: '14:00', v: 27760 },
-  { time: '14:30', v: 27830 }, { time: '15:00', v: 27883 },
-];
+const formatChartTime = (date = new Date()) =>
+  date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 
-const PortfolioChart = ({ data }) => {
+const PortfolioChart = ({ data, isPositive = true }) => {
+  if (!data || data.length === 0) return null;
+  const series = data.length === 1 ? [data[0], data[0]] : data;
+  const strokeColor = isPositive ? '#16a34a' : '#dc2626';
+
   const W = 600, H = 160;
   const PAD = { top: 10, right: 10, bottom: 26, left: 10 };
   const cW = W - PAD.left - PAD.right;
   const cH = H - PAD.top - PAD.bottom;
-  const minV = Math.min(...data.map((d) => d.v));
-  const maxV = Math.max(...data.map((d) => d.v));
+  const minV = Math.min(...series.map((d) => d.v));
+  const maxV = Math.max(...series.map((d) => d.v));
   const range = maxV - minV || 1;
-  const step = cW / (data.length - 1);
+  const step = cW / (series.length - 1);
 
-  const pts = data.map((d, i) => ({
+  const pts = series.map((d, i) => ({
     x: PAD.left + i * step,
     y: PAD.top + cH - ((d.v - minV) / range) * cH * 0.88,
     time: d.time,
@@ -45,18 +43,18 @@ const PortfolioChart = ({ data }) => {
   }
   const bottom = H - PAD.bottom;
   const areaPath = `${linePath} L ${pts[pts.length - 1].x} ${bottom} L ${pts[0].x} ${bottom} Z`;
-  const xLabels = pts.filter((_, i) => i % 3 === 0 || i === pts.length - 1);
+  const xLabels = pts.filter((_, i) => i === 0 || i === pts.length - 1 || i % Math.max(1, Math.floor(pts.length / 4)) === 0);
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 170, display: 'block' }}>
       <defs>
         <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.28" />
-          <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.02" />
+          <stop offset="0%" stopColor={strokeColor} stopOpacity="0.28" />
+          <stop offset="100%" stopColor={strokeColor} stopOpacity="0.02" />
         </linearGradient>
       </defs>
       <path d={areaPath} fill="url(#areaGrad)" />
-      <path d={linePath} fill="none" stroke="#3b82f6" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={linePath} fill="none" stroke={strokeColor} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       {xLabels.map((pt, i) => (
         <text key={i} x={pt.x} y={H - 4} textAnchor="middle" fontSize="10" fill="#94a3b8" fontFamily="system-ui, sans-serif">
           {pt.time}
@@ -69,6 +67,7 @@ const PortfolioChart = ({ data }) => {
 const Home = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => {
   const navigate = useNavigate();
   const [marketStocks, setMarketStocks] = useState([]);
+  const [chartHistory, setChartHistory] = useState([]);
 
   useEffect(() => {
     document.body.style.overflow = 'auto';
@@ -166,6 +165,26 @@ const Home = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => 
   const gainLoss = marketValue - totalInvestment;
   const gainPct = totalInvestment > 0 ? (gainLoss / totalInvestment) * 100 : 0;
 
+  useEffect(() => {
+    if (totalInvestment <= 0 && marketValue <= 0) {
+      setChartHistory([]);
+      return;
+    }
+
+    setChartHistory((prev) => {
+      const nowLabel = formatChartTime();
+      if (prev.length === 0) {
+        return [
+          { time: 'Invested', v: totalInvestment },
+          { time: nowLabel, v: marketValue },
+        ];
+      }
+      const last = prev[prev.length - 1];
+      if (Math.abs(last.v - marketValue) < 0.01) return prev;
+      return [...prev.slice(-19), { time: nowLabel, v: marketValue }];
+    });
+  }, [totalInvestment, marketValue]);
+
   const importantStocks = marketStocks
     .filter((s) => IMPORTANT_SYMBOLS.includes(s.symbol?.toUpperCase()))
     .sort((a, b) => IMPORTANT_SYMBOLS.indexOf(a.symbol?.toUpperCase()) - IMPORTANT_SYMBOLS.indexOf(b.symbol?.toUpperCase()));
@@ -225,11 +244,17 @@ const Home = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => 
               <div className="chart-card-top">
                 <div>
                   <div className="chart-title">Portfolio performance</div>
-                  <div className="chart-sub">Illustrative portfolio value trend</div>
+                  <div className="chart-sub">Live portfolio market value trend</div>
                 </div>
                 <span className="live-badge">Live monitor ready</span>
               </div>
-              <PortfolioChart data={CHART_DATA} />
+              {chartHistory.length === 0 ? (
+                <div className="empty-state" style={{ padding: '48px 16px' }}>
+                  Add stocks to your portfolio to track live performance.
+                </div>
+              ) : (
+                <PortfolioChart data={chartHistory} isPositive={gainLoss >= 0} />
+              )}
             </div>
 
             <div className="summary-card">
