@@ -16,25 +16,25 @@ body {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background-color: #ffffff;
+  background-color: #FFFBEB;
 }
 
-/* ---------------- Left Hero Pane (Deep Royal Blue) ---------------- */
+/* ---------------- Left Hero Pane (Warm Espresso to Amber) ---------------- */
 .auth-hero-pane {
-  background: linear-gradient(135deg, #071941 0%, #0d2b70 42%, #184ecc 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, #292524 0%, #78350F 48%, #D97706 100%);
+  color: #FFFBEB;
   height: 100vh;
   width: 100%;
   padding: 3.5rem 3.5rem !important;
   overflow: hidden;
 }
 
-/* White "P" badge */
+/* Gold "P" badge */
 .brand-logo-badge {
   width: 34px;
   height: 34px;
-  background-color: #ffffff;
-  color: #1d4ed8;
+  background-color: #FCD34D;
+  color: #292524;
   font-weight: 800;
   font-size: 1.15rem;
   border-radius: 8px;
@@ -42,7 +42,7 @@ body {
 }
 
 .hero-eyebrow {
-  color: #93c5fd;
+  color: #FDE68A;
   font-size: 0.72rem;
   letter-spacing: 1.5px;
 }
@@ -51,23 +51,24 @@ body {
   font-size: clamp(2.2rem, 3.8vw, 3.2rem);
   line-height: 1.15;
   letter-spacing: -0.5px;
+  color: #FFFFFF;
 }
 
 .hero-description {
   font-size: 0.98rem;
   line-height: 1.55;
-  color: rgba(224, 231, 255, 0.78) !important;
+  color: rgba(255, 251, 235, 0.84) !important;
   max-width: 440px;
 }
 
 .hero-footer {
   font-size: 0.78rem;
-  color: rgba(224, 231, 255, 0.6) !important;
+  color: rgba(255, 251, 235, 0.68) !important;
 }
 
-/* ---------------- Right Form Pane (Clean White) ---------------- */
+/* ---------------- Right Form Pane (Warm Cream) ---------------- */
 .auth-form-pane {
-  background-color: #ffffff;
+  background-color: #FFFBEB;
   height: 100vh;
   display: flex;
   align-items: flex-start;
@@ -99,25 +100,25 @@ body {
 .auth-main-title {
   font-size: 1.95rem;
   font-weight: 700;
-  color: #111827;
+  color: #292524;
   letter-spacing: -0.3px;
   margin-bottom: 0.4rem;
 }
 
 .auth-sub-title {
   font-size: 0.92rem;
-  color: #6b7280;
+  color: #78716C;
   margin-bottom: 1.8rem;
 }
 
 /* Segmented Control / Tab Switcher */
 .auth-tabs-segmented {
   display: flex;
-  background-color: #f1f5f9;
+  background-color: #FEF3C7;
   border-radius: 10px;
   padding: 4px;
   margin-bottom: 1.8rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #F3E8C8;
 }
 
 .auth-tab-btn {
@@ -127,7 +128,7 @@ body {
   padding: 0.55rem 0.75rem;
   font-size: 0.88rem;
   font-weight: 500;
-  color: #64748b;
+  color: #78716C;
   border-radius: 7px;
   transition: all 0.15s ease-in-out;
   text-align: center;
@@ -135,14 +136,14 @@ body {
 }
 
 .auth-tab-btn:hover {
-  color: #1e293b;
+  color: #292524;
 }
 
 .auth-tab-btn.active {
-  background-color: #ffffff;
-  color: #1e40af;
+  background-color: #FFFFFF;
+  color: #292524;
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 15px rgba(180, 130, 30, 0.08);
 }
 
 /* Inputs and Labels */
@@ -150,30 +151,30 @@ body {
   display: block;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #374151;
+  color: #292524;
   margin-bottom: 0.4rem;
 }
 
 .auth-modern-input {
   width: 100%;
   border-radius: 8px;
-  border: 1px solid #d1d5db;
+  border: 1px solid #F3E8C8;
   padding: 0.65rem 0.9rem;
   font-size: 0.92rem;
-  color: #111827;
-  background-color: #ffffff;
+  color: #292524;
+  background-color: #FFFFFF;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .auth-modern-input::placeholder {
-  color: #9ca3af;
+  color: #78716C;
   font-size: 0.9rem;
 }
 
 .auth-modern-input:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  border-color: #F59E0B;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
 }
 
 .password-input-wrapper {
@@ -195,17 +196,17 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #6b7280;
+  color: #78716C;
   cursor: pointer;
   transition: color 0.15s ease;
 }
 
 .password-toggle-btn:hover:not(:disabled) {
-  color: #111827;
+  color: #292524;
 }
 
 .password-toggle-btn:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #F59E0B;
   border-radius: 4px;
 }
 
@@ -214,12 +215,12 @@ body {
   cursor: not-allowed;
 }
 
-/* Primary Action Button (Blue with Arrow) */
+/* Primary Action Button (Warm Gold) */
 .btn-auth-submit {
   width: 100%;
-  background-color: #2563eb;
-  border: 1px solid #2563eb;
-  color: #ffffff;
+  background-color: #FCD34D;
+  border: 1px solid #FBBF24;
+  color: #292524;
   font-weight: 600;
   font-size: 0.92rem;
   padding: 0.72rem 1.2rem;
@@ -228,14 +229,14 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  transition: background-color 0.15s, transform 0.05s;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.05s;
   cursor: pointer;
   margin-top: 1.5rem;
 }
 
 .btn-auth-submit:hover:not(:disabled) {
-  background-color: #1d4ed8;
-  border-color: #1d4ed8;
+  background-color: #FBBF24;
+  border-color: #FBBF24;
 }
 
 .btn-auth-submit:active:not(:disabled) {
@@ -251,7 +252,7 @@ body {
 .auth-prototype-note {
   font-size: 0.74rem;
   line-height: 1.45;
-  color: #9ca3af;
+  color: #78716C;
   margin-top: 1.7rem;
 }
 
@@ -260,7 +261,10 @@ body {
   border-radius: 16px !important;
   font-family: inherit !important;
   padding: 1.8rem !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12) !important;
+  background-color: #FFFBEB !important;
+  color: #292524 !important;
+  border: 1px solid #F3E8C8 !important;
+  box-shadow: 0 4px 15px rgba(180, 130, 30, 0.08) !important;
 }
 
 .swal2-modern-btn {
@@ -268,12 +272,15 @@ body {
   font-weight: 600 !important;
   padding: 0.65rem 1.6rem !important;
   font-size: 0.9rem !important;
-  background-color: #2563eb !important;
+  background-color: #FCD34D !important;
+  border: 1px solid #FBBF24 !important;
+  color: #292524 !important;
   box-shadow: none !important;
 }
 
 .swal2-modern-btn:hover {
-  background-color: #1d4ed8 !important;
+  background-color: #FBBF24 !important;
+  border-color: #FBBF24 !important;
 }
 
 

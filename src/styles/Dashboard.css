@@ -2589,3 +2589,435 @@ body,
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ============================================================
+   WARM GOLD & CREAM THEME (LIGHT & DARK)
+   ============================================================ */
+:root {
+  /* Backgrounds */
+  --bg-primary: #FFFBEB;
+  --bg-secondary: #FEF3C7;
+  --bg-card: #FFFFFF;
+  --bg-sidebar: #FFFFFF;
+
+  /* Brand colors */
+  --primary: #FCD34D;
+  --primary-hover: #FBBF24;
+  --secondary: #F59E0B;
+  --accent: #FDE68A;
+
+  /* Text */
+  --text-primary: #292524;
+  --text-secondary: #78716C;
+
+  /* Status */
+  --success: #22C55E;
+  --danger: #EF4444;
+  --warning: #F59E0B;
+
+  /* Borders and shadows */
+  --border: #F3E8C8;
+  --shadow: 0 4px 15px rgba(180, 130, 30, 0.08);
+}
+
+[data-theme="dark"] {
+  /* Backgrounds */
+  --bg-primary: #18140E;
+  --bg-secondary: #261F14;
+  --bg-card: #211B12;
+  --bg-sidebar: #1C170F;
+
+  /* Brand colors */
+  --primary: #FCD34D;
+  --primary-hover: #FBBF24;
+  --secondary: #F59E0B;
+  --accent: rgba(252, 211, 77, 0.22);
+
+  /* Text */
+  --text-primary: #FAF7F2;
+  --text-secondary: #B8ADA0;
+
+  /* Status */
+  --success: #4ADE80;
+  --danger: #F87171;
+  --warning: #FBBF24;
+
+  /* Borders and shadows */
+  --border: #3B301E;
+  --shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+}
+
+/* ---- Core Layout ---- */
+.dashboard-layout,
+.dashboard-main,
+[data-theme="dark"] .dashboard-layout,
+[data-theme="dark"] .dashboard-main {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* ---- Sidebar ---- */
+.sidebar,
+[data-theme="dark"] .sidebar {
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.sidebar-brand,
+[data-theme="dark"] .sidebar-brand {
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-logo {
+  background: var(--primary);
+  color: #292524;
+}
+
+.sidebar-brand-name,
+.sidebar-username {
+  color: var(--text-primary);
+}
+
+.sidebar-workspace-label,
+.sidebar-useremail {
+  color: var(--text-secondary);
+}
+
+.sidebar-nav-item {
+  color: var(--text-secondary);
+}
+
+.sidebar-nav-item:hover {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.sidebar-nav-item.active,
+[data-theme="dark"] .sidebar-nav-item.active {
+  background: var(--primary);
+  color: #292524;
+  font-weight: 700;
+}
+
+.sidebar-footer,
+[data-theme="dark"] .sidebar-footer {
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-avatar {
+  background: var(--primary);
+  color: #292524;
+}
+
+.sidebar-theme-btn,
+.sidebar-logout-btn,
+.sidebar-toggle-btn {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.sidebar-theme-btn:hover,
+.sidebar-logout-btn:hover,
+.sidebar-toggle-btn:hover {
+  background: var(--accent);
+  color: var(--text-primary);
+}
+
+.sidebar-reopen-btn {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .sidebar-theme-btn,
+[data-theme="dark"] .sidebar-logout-btn,
+[data-theme="dark"] .sidebar-toggle-btn {
+  background: var(--bg-secondary);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+@media (max-width: 768px) {
+  .mobile-user-popover {
+    background: var(--bg-card);
+    border-color: var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .mobile-user-popover-header {
+    border-bottom-color: var(--border);
+  }
+
+  .mobile-user-popover-name {
+    color: var(--text-primary);
+  }
+
+  .mobile-user-popover-email {
+    color: var(--text-secondary);
+  }
+
+  .mobile-user-popover-btn {
+    background: var(--bg-secondary);
+    border-color: var(--border);
+    color: var(--text-primary);
+  }
+}
+
+/* ---- Topbar ---- */
+.dashboard-topbar,
+[data-theme="dark"] .dashboard-topbar {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+
+.dashboard-breadcrumb {
+  color: var(--text-secondary);
+}
+
+.dashboard-breadcrumb span {
+  color: var(--text-primary);
+}
+
+.topbar-bell-btn,
+[data-theme="dark"] .topbar-bell-btn {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+.topbar-bell-btn:hover,
+[data-theme="dark"] .topbar-bell-btn:hover {
+  background: var(--bg-secondary);
+}
+
+.topbar-bell-badge {
+  background: var(--danger);
+}
+
+.topbar-bell-card,
+[data-theme="dark"] .topbar-bell-card {
+  background: var(--bg-card);
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+}
+
+.topbar-bell-card-header {
+  border-bottom-color: var(--border);
+}
+
+.topbar-bell-card-title {
+  color: var(--text-primary);
+}
+
+.topbar-bell-item,
+[data-theme="dark"] .topbar-bell-item {
+  background: var(--bg-primary);
+  border-color: var(--border);
+}
+
+/* ---- Headings & Cards ---- */
+.page-heading,
+.section-title,
+.chart-title,
+.summary-title,
+.profile-settings-title,
+.tc-symbol,
+.tc-price,
+.stat-card-value,
+.sum-stock-val,
+.stock-name,
+.stock-market-company,
+.dash-table td.stock-market-price,
+.whatif-metric-value,
+.health-alloc-symbol,
+.alert-history-msg,
+[data-theme="dark"] .page-heading,
+[data-theme="dark"] .section-title,
+[data-theme="dark"] .stat-card-value {
+  color: var(--text-primary);
+}
+
+.section-sub,
+.chart-sub,
+.summary-sub,
+.stat-card-label,
+.stat-card-sub,
+.tc-company,
+.stock-symbol,
+.whatif-metric-label,
+.health-alloc-val,
+.health-obs-text,
+.alert-history-time {
+  color: var(--text-secondary);
+}
+
+.stat-card,
+.chart-card,
+.summary-card,
+.holdings-card,
+.portfolio-main-card,
+.profile-settings-card,
+.market-ticker-card,
+.modal-box,
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .chart-card,
+[data-theme="dark"] .summary-card,
+[data-theme="dark"] .holdings-card,
+[data-theme="dark"] .portfolio-main-card,
+[data-theme="dark"] .profile-settings-card,
+[data-theme="dark"] .market-ticker-card,
+[data-theme="dark"] .modal-box {
+  background: var(--bg-card);
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+}
+
+.alert-history-card,
+[data-theme="dark"] .alert-history-card {
+  background: var(--bg-primary);
+  border-color: var(--border);
+}
+
+/* ---- Primary & Secondary Buttons ---- */
+.btn-add-stock,
+.alert-save-btn,
+.btn-profile-save,
+.pagination-btn.active {
+  background: var(--primary);
+  color: #292524;
+  border-color: var(--primary);
+}
+
+.btn-add-stock:hover:not(:disabled),
+.alert-save-btn:hover:not(:disabled),
+.btn-profile-save:hover:not(:disabled),
+.pagination-btn.active:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #292524;
+}
+
+.btn-upload-excel,
+.pagination-btn,
+.profile-tab-btn,
+[data-theme="dark"] .btn-upload-excel,
+[data-theme="dark"] .pagination-btn,
+[data-theme="dark"] .profile-tab-btn {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+.btn-upload-excel:hover,
+.pagination-btn:hover:not(:disabled),
+.profile-tab-btn:hover {
+  background: var(--bg-secondary);
+  border-color: var(--primary);
+}
+
+.profile-tab-btn.active {
+  background: var(--bg-secondary);
+  border-color: var(--primary);
+  color: var(--text-primary);
+}
+
+/* ---- Inputs ---- */
+.stock-search-input,
+.alert-input,
+.modal-input,
+.profile-input,
+[data-theme="dark"] .stock-search-input,
+[data-theme="dark"] .alert-input,
+[data-theme="dark"] .modal-input,
+[data-theme="dark"] .profile-input {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+.stock-search-input:focus,
+.alert-input:focus,
+.modal-input:focus,
+.profile-input:focus {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+}
+
+/* ---- Tables, Progress Bars & Accents ---- */
+.dash-table th {
+  color: var(--text-secondary);
+  border-bottom-color: var(--border);
+}
+
+.dash-table td {
+  color: var(--text-primary);
+  border-bottom-color: var(--border);
+}
+
+.dash-table tbody tr:hover td,
+[data-theme="dark"] .dash-table tbody tr:hover td {
+  background: var(--bg-secondary);
+}
+
+.sum-bar-bg,
+.health-alloc-bar-bg {
+  background: var(--bg-secondary);
+}
+
+.sum-bar-fill,
+.health-alloc-bar-fill {
+  background: var(--secondary);
+}
+
+.stock-logo {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.ticker-link,
+.view-all-btn,
+.dash-table td.price-text,
+.price-text,
+.action-edit {
+  color: var(--secondary);
+}
+
+.gain-text,
+.dash-table td.gain-text,
+.tc-up,
+.market-feed-badge {
+  color: var(--success);
+}
+
+.market-feed-dot {
+  background: var(--success);
+}
+
+.loss-text,
+.dash-table td.loss-text,
+.tc-down,
+.stat-card-value.is-loss {
+  color: var(--danger);
+}
+
+.health-info-banner {
+  background: var(--bg-secondary);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+.health-obs-item {
+  border-bottom-color: var(--border);
+}
+
+.health-obs-icon {
+  background: var(--bg-secondary);
+  color: var(--warning);
+}
+
+.portfolio-checkbox {
+  accent-color: var(--secondary);
+}
