@@ -82,6 +82,11 @@ const Icons = {
       <path d="M12 2v20M2 12h20" />
     </svg>
   ),
+  events: (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+    </svg>
+  ),
   profile: (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
@@ -99,6 +104,7 @@ const NAV_ITEMS = [
   { label: 'Live Monitor', path: '/live-monitor', icon: 'monitor' },
   { label: 'Alert History', path: '/alert-history', icon: 'history' },
   { label: 'Portfolio Health', path: '/portfolio-health', icon: 'health' },
+  { label: 'Market Events', path: '/market-events', icon: 'events' },
   { label: 'Profile Settings', path: '/profile', icon: 'profile' },
 ];
 

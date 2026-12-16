@@ -10,6 +10,7 @@ import AlertSettings from './components/AlertSettings';
 import LiveMonitor from './components/LiveMonitor';
 import AlertHistory from './components/AlertHistory';
 import PortfolioHealth from './components/PortfolioHealth';
+import MarketEvents from './components/MarketEvents';
 import ProfileSettings from './components/ProfileSettings';
 import './styles/Auth.css';
 import './styles/Dashboard.css';
@@ -115,6 +116,7 @@ function App() {
       <Route path="/live-monitor" element={<ProtectedRoute><LiveMonitor {...dashProps} /></ProtectedRoute>} />
       <Route path="/alert-history" element={<ProtectedRoute><AlertHistory {...dashProps} /></ProtectedRoute>} />
       <Route path="/portfolio-health" element={<ProtectedRoute><PortfolioHealth {...dashProps} /></ProtectedRoute>} />
+      <Route path="/market-events" element={<ProtectedRoute><MarketEvents {...dashProps} /></ProtectedRoute>} />
       <Route path="/profile" element={<ProtectedRoute><ProfileSettings {...dashProps} onProfileUpdate={handleProfileUpdate} /></ProtectedRoute>} />
 
       {/* Old /portfolio redirect */}

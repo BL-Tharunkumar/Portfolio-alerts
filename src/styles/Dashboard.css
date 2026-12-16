@@ -2589,3 +2589,344 @@ body,
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================
+   MARKET EVENTS PAGE (US12)
+   ============================================================ */
+.market-events-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.market-events-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.market-events-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.market-filter-select {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.8rem;
+  font-family: inherit;
+}
+
+.market-pref-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.market-pref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px 14px;
+}
+
+.market-pref-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.market-pref-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.market-event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.market-event-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.market-event-row.is-unread {
+  background: #fafcff;
+  border-color: #cbd5e1;
+}
+
+.market-event-row:hover {
+  border-color: #94a3b8;
+}
+
+.market-event-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+
+.market-event-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.market-event-icon.is-price {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.market-event-icon.is-volume {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.market-event-icon.is-volatility {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.market-event-body {
+  min-width: 0;
+}
+
+.market-event-title-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.market-event-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.market-sev-badge,
+.market-state-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.market-sev-badge.sev-low {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.market-sev-badge.sev-medium {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.market-sev-badge.sev-high {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.market-sev-badge.sev-critical {
+  background: #991b1b;
+  color: #ffffff;
+}
+
+.market-state-badge.is-new {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.market-state-badge.is-read {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.market-state-badge.is-ack {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.market-state-badge.is-linked {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.market-event-desc {
+  font-size: 0.82rem;
+  color: #475569;
+  margin-top: 4px;
+}
+
+.market-event-time {
+  font-size: 0.74rem;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.market-event-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.market-action-btn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.market-action-btn:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.market-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 500;
+}
+
+.market-detail-modal {
+  width: 100%;
+  max-width: 580px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.24);
+}
+
+.market-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.market-detail-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #2563eb;
+  letter-spacing: 0.5px;
+}
+
+.market-detail-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 4px 0 0;
+}
+
+.market-detail-desc {
+  font-size: 0.85rem;
+  color: #475569;
+  margin: 12px 0 16px;
+  line-height: 1.45;
+}
+
+.market-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.market-detail-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+[data-theme="dark"] .market-filter-select,
+[data-theme="dark"] .market-action-btn,
+[data-theme="dark"] .market-event-row,
+[data-theme="dark"] .market-detail-modal {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .market-event-row.is-unread,
+[data-theme="dark"] .market-detail-grid {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .market-event-title,
+[data-theme="dark"] .market-detail-title,
+[data-theme="dark"] .market-pref-check {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .market-event-desc,
+[data-theme="dark"] .market-detail-desc,
+[data-theme="dark"] .market-event-time {
+  color: #94a3b8;
+}
+
+@media (max-width: 768px) {
+  .market-event-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .market-event-actions {
+    justify-content: flex-end;
+  }
+
+  .market-pref-inputs,
+  .market-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
