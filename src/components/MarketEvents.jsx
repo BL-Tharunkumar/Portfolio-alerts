@@ -16,6 +16,8 @@ import {
 } from '../utils/marketEvents';
 import { showSuccessAlert, showErrorAlert } from '../utils/alert';
 
+const SIMULATOR_API = import.meta.env.VITE_SIMULATOR_API_URL || 'http://10.7.7.106:8084';
+
 const CategoryIcon = ({ category }) => {
   if (category === 'VOLUME_SPIKE') {
     return (
@@ -282,12 +284,61 @@ const MarketEvents = ({ userName, userEmail, onLogout, holdings = [] }) => {
 
   const handleRunDemoScan = async () => {
     setRunningScan(true);
+    let backendCount = 0;
+    let simSignals = [];
     try {
-      const res = await triggerMarketEventDemo(resolvedUserId);
+      try {
+        const res = await triggerMarketEventDemo(resolvedUserId);
+        backendCount = res?.generatedCount ?? 0;
+      } catch {
+        // Continue with simulator scan even if backend demo endpoint fails
+      }
+
+      try {
+        const simRes = await fetch(`${SIMULATOR_API}/api/simulator/prices`);
+        if (simRes.ok) {
+          const simData = await simRes.json();
+          const list = Array.isArray(simData) ? simData : [];
+          const holdingTickers = new Set(
+            (holdings || []).map((h) => (h.ticker || h.tickerSymbol || '').toUpperCase()).filter(Boolean)
+          );
+          const candidates = holdingTickers.size > 0
+            ? list.filter((s) => holdingTickers.has((s.symbol || s.tickerSymbol || '').toUpperCase()))
+            : list.slice(0, 5);
+
+          simSignals = candidates.map((s, idx) => {
+            const sym = (s.symbol || s.tickerSymbol || '').toUpperCase();
+            const price = Number(s.price ?? s.currentPrice ?? 0);
+            const changePct = Number(s.changePercent ?? s.percentChange ?? 0);
+            const isDrop = changePct < 0;
+            return {
+              id: `sim-${sym}-${Date.now()}-${idx}`,
+              tickerSymbol: sym,
+              eventType: isDrop ? 'PRICE_DROP' : 'PRICE_SURGE',
+              severity: Math.abs(changePct) >= 5 ? 'HIGH' : 'MEDIUM',
+              status: 'UNREAD',
+              title: `${sym} Simulator Signal (${changePct >= 0 ? '+' : ''}${changePct.toFixed(2)}%)`,
+              message: `Simulator price for ${sym} is ₹${price.toFixed(2)} (${changePct >= 0 ? '+' : ''}${changePct.toFixed(2)}%).`,
+              currentPrice: price,
+              changePercent: changePct,
+              detectedAt: new Date().toISOString(),
+              source: 'SIMULATOR',
+            };
+          });
+        }
+      } catch {
+        // Ignore simulator fetch errors
+      }
+
       await loadDashboard();
+      if (simSignals.length > 0) {
+        setEvents((prev) => [...simSignals, ...prev]);
+      }
+
+      const totalDetected = backendCount + simSignals.length;
       await showSuccessAlert(
         'Signal Scan Complete',
-        `Detected ${res?.generatedCount ?? 0} market signal(s) against rolling baselines.`
+        `Detected ${totalDetected} market signal(s) (${backendCount} live, ${simSignals.length} simulator).`
       );
     } catch (err) {
       showErrorAlert('Scan Failed', err.message || 'Unable to run signal scan.');

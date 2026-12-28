@@ -93,6 +93,11 @@ const Icons = {
       <circle cx="12" cy="7" r="4" />
     </svg>
   ),
+  admin: (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    </svg>
+  ),
 };
 
 const NAV_ITEMS = [
@@ -108,13 +113,21 @@ const NAV_ITEMS = [
   { label: 'Profile Settings', path: '/profile', icon: 'profile' },
 ];
 
-const Sidebar = ({ userName, userEmail, onLogout }) => {
+const Sidebar = ({ userName, userEmail, userRole, onLogout }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isHidden, setIsHidden] = useState(() => localStorage.getItem('sidebarHidden') === 'true');
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const initials = userName ? userName.slice(0, 2).toUpperCase() : 'U';
+  const normalizedRole = String(userRole || localStorage.getItem('userRole') || 'USER')
+    .trim()
+    .toUpperCase()
+    .replace(/^ROLE_/, '');
+  const isSuperAdmin = normalizedRole === 'SUPER_ADMIN';
+  const navItems = isSuperAdmin
+    ? [{ label: 'Admin Home', path: '/admin-home', icon: 'admin' }, ...NAV_ITEMS]
+    : NAV_ITEMS;
 
   const toggleTheme = () => {
     setTheme((prev) => {
@@ -174,7 +187,7 @@ const Sidebar = ({ userName, userEmail, onLogout }) => {
 
         {/* Nav Items */}
         <nav className="sidebar-nav">
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <button
               key={item.path}
               className={`sidebar-nav-item${location.pathname === item.path ? ' active' : ''}`}

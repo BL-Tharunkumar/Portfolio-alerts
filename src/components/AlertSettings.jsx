@@ -5,7 +5,7 @@ import { API_BASE, getAuthHeaders, subscribeToPriceStream } from '../utils/marke
 import { showSuccessAlert, showWarningAlert, showErrorAlert } from '../utils/alert';
 
 const ALERTS_API_URL =
-  import.meta.env.VITE_ALERTS_API_URL2 || 'http://10.7.21.93:8085';
+  import.meta.env.VITE_ALERTS_API_URL2 || 'http://10.7.7.106:8085';
 
 const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => {
   const [selectedSymbol, setSelectedSymbol] = useState('');
@@ -80,9 +80,12 @@ const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldin
     )
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (Array.isArray(data?.thresholds)) {
-          setThresholds(data.thresholds.map(mapThreshold));
-        }
+        const list = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.thresholds)
+            ? data.thresholds
+            : [];
+        setThresholds(list.map(mapThreshold));
       })
       .catch(() => { })
       .finally(() => setLoadingThresholds(false));
@@ -374,7 +377,16 @@ const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldin
                   className="alert-input"
                   placeholder="e.g. -5.0"
                   value={lowerLimit}
-                  onChange={(e) => setLowerLimit(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val === '' || val === '-') {
+                      setLowerLimit(val);
+                    } else if (!val.startsWith('-')) {
+                      setLowerLimit(`-${val}`);
+                    } else {
+                      setLowerLimit(val);
+                    }
+                  }}
                 />
               </div>
 

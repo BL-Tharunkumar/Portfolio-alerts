@@ -4,6 +4,8 @@ import Topbar from './Topbar';
 import { API_BASE, getAuthHeaders } from '../utils/marketFeed';
 import { resolveUserId } from '../utils/alertHistory';
 
+const SIMULATOR_API = import.meta.env.VITE_SIMULATOR_API_URL || 'http://10.7.7.106:8084';
+
 const formatCurrency = (val) => {
   const num = Number(val ?? 0);
   return `₹${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -18,6 +20,30 @@ export default function PortfolioHealth({ userName, userEmail, onLogout }) {
   const [pctChange, setPctChange] = useState('-5');
   const [scenario, setScenario] = useState(null);
   const [simLoading, setSimLoading] = useState(false);
+  const [simPrices, setSimPrices] = useState({});
+
+  useEffect(() => {
+    const fetchSimPrices = async () => {
+      try {
+        const res = await fetch(`${SIMULATOR_API}/api/simulator/prices`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const map = {};
+        if (Array.isArray(data)) {
+          data.forEach((s) => {
+            const sym = (s.symbol || s.tickerSymbol || '').toUpperCase();
+            if (sym) map[sym] = Number(s.price ?? s.currentPrice ?? 0);
+          });
+        }
+        setSimPrices(map);
+      } catch {
+        // ignore simulator offline
+      }
+    };
+    fetchSimPrices();
+    const id = setInterval(fetchSimPrices, 5000);
+    return () => clearInterval(id);
+  }, []);
 
   const resolvedUserId = resolveUserId(userEmail);
 
@@ -185,6 +211,11 @@ export default function PortfolioHealth({ userName, userEmail, onLogout }) {
                             <span className="health-alloc-symbol">{item.tickerSymbol}</span>
                             <span className="health-alloc-val">
                               {Number(item.weightPercent).toFixed(1)}% · {formatCurrency(item.marketValue)}
+                              {simPrices[item.tickerSymbol?.toUpperCase()] != null && (
+                                <span style={{ marginLeft: 8, color: '#6366f1', fontWeight: 600 }}>
+                                  (Sim: {formatCurrency(simPrices[item.tickerSymbol.toUpperCase()])})
+                                </span>
+                              )}
                             </span>
                           </div>
                           <div className="health-alloc-bar-bg">

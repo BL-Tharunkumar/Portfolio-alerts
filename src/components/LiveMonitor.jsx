@@ -5,6 +5,8 @@ import Topbar from './Topbar';
 import { API_BASE, getAuthHeaders, subscribeToPriceStream } from '../utils/marketFeed';
 import { ALERTS_API_URL, resolveUserId } from '../utils/alertHistory';
 
+const SIMULATOR_API = import.meta.env.VITE_SIMULATOR_API_URL || 'http://10.7.7.106:8084';
+
 const fmt = (val) => {
   if (val == null || isNaN(val)) return '₹0.00';
   return '₹' + Number(val).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -25,6 +27,7 @@ const LiveMonitor = ({ userName, userEmail, onLogout, holdings = [], setHoldings
   const [isConnected, setIsConnected] = useState(false);
   const [priceUpdates, setPriceUpdates] = useState(0);
   const [thresholdsBySymbol, setThresholdsBySymbol] = useState({});
+  const [simPrices, setSimPrices] = useState({});
   const [tickMeta, setTickMeta] = useState({});
   const [, setClockTick] = useState(0);
 
@@ -49,6 +52,34 @@ const LiveMonitor = ({ userName, userEmail, onLogout, holdings = [], setHoldings
     return () => clearInterval(id);
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    const fetchSim = async () => {
+      try {
+        const res = await fetch(`${SIMULATOR_API}/api/simulator/prices`);
+        if (!res.ok || !active) return;
+        const data = await res.json().catch(() => null);
+        if (Array.isArray(data) && active) {
+          const map = {};
+          data.forEach((s) => {
+            const sym = (s.symbol || s.tickerSymbol || '').toUpperCase();
+            const p = Number(s.price ?? s.currentPrice ?? 0);
+            if (sym && p > 0) map[sym] = p;
+          });
+          setSimPrices(map);
+        }
+      } catch {
+        // ignore
+      }
+    };
+    fetchSim();
+    const timer = setInterval(fetchSim, 5000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
+
   const resolvedUserId = resolveUserId(userEmail);
 
   // Load holdings, initial live prices, and user's alert thresholds
@@ -65,9 +96,9 @@ const LiveMonitor = ({ userName, userEmail, onLogout, holdings = [], setHoldings
           }).catch(() => null),
           resolvedUserId
             ? fetch(
-                `${ALERTS_API_URL}/api/v1/alerts/thresholds/users/${encodeURIComponent(resolvedUserId)}`,
-                { headers: getAuthHeaders(resolvedUserId), signal: controller.signal }
-              ).catch(() => null)
+              `${ALERTS_API_URL}/api/v1/alerts/thresholds/users/${encodeURIComponent(resolvedUserId)}`,
+              { headers: getAuthHeaders(resolvedUserId), signal: controller.signal }
+            ).catch(() => null)
             : Promise.resolve(null),
         ]);
 
@@ -315,6 +346,7 @@ const LiveMonitor = ({ userName, userEmail, onLogout, holdings = [], setHoldings
                     <th>QTY</th>
                     <th>AVG. BUY PRICE</th>
                     <th>LIVE PRICE</th>
+                    <th>SIMULATOR PRICE</th>
                     <th>VALUATION</th>
                     <th>GAIN / LOSS</th>
                     <th>ALERT STATUS</th>
@@ -324,7 +356,7 @@ const LiveMonitor = ({ userName, userEmail, onLogout, holdings = [], setHoldings
                 <tbody>
                   {rows.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="empty-state">
+                      <td colSpan={9} className="empty-state">
                         No stocks in your portfolio yet.{' '}
                         <button
                           className="view-all-btn"
@@ -356,6 +388,9 @@ const LiveMonitor = ({ userName, userEmail, onLogout, holdings = [], setHoldings
                           <td>{r.qty}</td>
                           <td className="price-text">{fmt(r.buyPrice)}</td>
                           <td style={{ fontWeight: 700 }}>{fmt(r.livePrice)}</td>
+                          <td style={{ fontWeight: 700, color: '#2563eb' }}>
+                            {simPrices[r.symbol] != null ? fmt(simPrices[r.symbol]) : '—'}
+                          </td>
                           <td style={{ fontWeight: 700 }}>{fmt(r.valuation)}</td>
                           <td className={r.gainLoss >= 0 ? 'gain-text' : 'loss-text'}>
                             {r.gainLoss >= 0 ? '+' : ''}{fmt(r.gainLoss)} ({r.gainLossPct >= 0 ? '+' : ''}{r.gainLossPct.toFixed(2)}%)

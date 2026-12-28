@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
@@ -83,11 +82,17 @@ const Home = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => 
     let active = true;
     const controller = new AbortController();
 
+    const SIM_API_BASE = 'http://10.7.7.106:8084';
+
     const loadDashboard = async () => {
       try {
-        const [pricesRes, holdingsRes] = await Promise.allSettled([
+        const [pricesRes, holdingsRes, simRes] = await Promise.allSettled([
           fetch(`${API_BASE}/api/stocks/prices`, { signal: controller.signal }),
           fetch(`${API_BASE}/api/portfolio/holdings`, {
+            headers: getAuthHeaders(userEmail),
+            signal: controller.signal,
+          }),
+          fetch(`${SIM_API_BASE}/api/simulator/prices`, {
             headers: getAuthHeaders(userEmail),
             signal: controller.signal,
           }),
@@ -95,9 +100,58 @@ const Home = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => 
 
         if (!active) return;
 
+        let simMap = {};
+        if (simRes.status === 'fulfilled' && simRes.value.ok) {
+          const simData = await simRes.value.json();
+          if (simData && typeof simData === 'object' && !Array.isArray(simData)) {
+            Object.entries(simData).forEach(([k, v]) => {
+              const num = Number(v);
+              if (!isNaN(num) && num > 0) simMap[k.toUpperCase()] = num;
+            });
+          } else if (Array.isArray(simData)) {
+            simData.forEach((item) => {
+              const sym = (item.symbol || item.tickerSymbol || '').toUpperCase();
+              const num = Number(item.price ?? item.currentPrice);
+              if (sym && !isNaN(num) && num > 0) simMap[sym] = num;
+            });
+          }
+        }
+
         if (pricesRes.status === 'fulfilled' && pricesRes.value.ok) {
           const data = await pricesRes.value.json();
-          if (Array.isArray(data)) setMarketStocks(data);
+          if (Array.isArray(data)) {
+            setMarketStocks((prev) => {
+              const prevSim = {};
+              prev.forEach((s) => {
+                if (s.source === 'SIMULATED') {
+                  prevSim[(s.symbol || s.tickerSymbol || '').toUpperCase()] = s;
+                }
+              });
+              return data.map((s) => {
+                const sym = (s.symbol || s.tickerSymbol || '').toUpperCase();
+                const simPrice = simMap[sym];
+                if (simPrice != null) {
+                  return {
+                    ...s,
+                    livePrice: s.price,
+                    price: simPrice,
+                    simPrice,
+                    source: 'SIMULATED',
+                  };
+                }
+                if (prevSim[sym]) {
+                  return {
+                    ...s,
+                    livePrice: s.price,
+                    price: prevSim[sym].price,
+                    simPrice: prevSim[sym].simPrice ?? prevSim[sym].price,
+                    source: 'SIMULATED',
+                  };
+                }
+                return s;
+              });
+            });
+          }
         }
 
         if (holdingsRes.status === 'fulfilled' && holdingsRes.value.ok) {
@@ -132,12 +186,29 @@ const Home = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => 
           const newPrice = Number(updated.price ?? updated.currentPrice);
           if (!sym || isNaN(newPrice) || newPrice <= 0) return;
 
+          const isSimulated = updated.source === 'SIMULATED';
+
           setMarketStocks((prev) =>
-            prev.map((s) =>
-              (s.symbol || s.tickerSymbol || '').toUpperCase() === sym
-                ? { ...s, price: newPrice, change: updated.change ?? s.change }
-                : s
-            )
+            prev.map((s) => {
+              if ((s.symbol || s.tickerSymbol || '').toUpperCase() !== sym) return s;
+              if (isSimulated) {
+                return {
+                  ...s,
+                  price: newPrice,
+                  simPrice: newPrice,
+                  livePrice: s.livePrice ?? s.price,
+                  change: updated.change ?? s.change,
+                  source: 'SIMULATED',
+                };
+              }
+              return {
+                ...s,
+                livePrice: newPrice,
+                price: s.source === 'SIMULATED' ? s.price : newPrice,
+                change: s.source === 'SIMULATED' ? s.change : (updated.change ?? s.change),
+                source: s.source === 'SIMULATED' ? 'SIMULATED' : (updated.source || s.source),
+              };
+            })
           );
 
           setHoldings((prev) =>
@@ -145,8 +216,15 @@ const Home = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => 
               if ((h.ticker || h.tickerSymbol || '').toUpperCase() !== sym) return h;
               const qty = Number(h.quantity || 0);
               const bp = Number(h.buyPrice || 0);
-              const mv = qty * newPrice;
-              return { ...h, livePrice: newPrice, marketValue: mv, gainLoss: mv - qty * bp };
+              const effectivePrice = isSimulated ? newPrice : (h.source === 'SIMULATED' ? Number(h.livePrice ?? newPrice) : newPrice);
+              const mv = qty * effectivePrice;
+              return {
+                ...h,
+                livePrice: effectivePrice,
+                marketValue: mv,
+                gainLoss: mv - qty * bp,
+                source: isSimulated ? 'SIMULATED' : (h.source === 'SIMULATED' ? 'SIMULATED' : (updated.source || h.source)),
+              };
             })
           );
         } catch {
@@ -185,10 +263,20 @@ const Home = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => 
     });
   }, [totalInvestment, marketValue]);
 
+  const [feedMode, setFeedMode] = useState('MERGED');
+
+  const simulatedStocks = marketStocks.filter((s) => s.source === 'SIMULATED');
   const importantStocks = marketStocks
-    .filter((s) => IMPORTANT_SYMBOLS.includes(s.symbol?.toUpperCase()))
+    .filter((s) => IMPORTANT_SYMBOLS.includes(s.symbol?.toUpperCase()) && s.source !== 'SIMULATED')
     .sort((a, b) => IMPORTANT_SYMBOLS.indexOf(a.symbol?.toUpperCase()) - IMPORTANT_SYMBOLS.indexOf(b.symbol?.toUpperCase()));
-  const displayedStocks = (importantStocks.length > 0 ? importantStocks : marketStocks).slice(0, 7);
+  const combinedStocks = [...simulatedStocks, ...importantStocks];
+  const baseDisplayed =
+    feedMode === 'SIMULATOR'
+      ? simulatedStocks
+      : feedMode === 'LIVE'
+        ? (importantStocks.length > 0 ? importantStocks : marketStocks.filter((s) => s.source !== 'SIMULATED'))
+        : (combinedStocks.length > 0 ? combinedStocks : marketStocks.slice(0, 7));
+  const displayedStocks = baseDisplayed.slice(0, 7);
 
   return (
     <div className="dashboard-layout">
@@ -198,16 +286,64 @@ const Home = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => 
         <Topbar title="Home" />
 
         <div className="dashboard-content">
-          <h1 className="page-heading">Market overview</h1>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
+            <h1 className="page-heading" style={{ margin: 0 }}>Market overview</h1>
+            <div style={{ display: 'flex', gap: 6, background: '#f1f5f9', padding: 4, borderRadius: 8 }}>
+              {[
+                { id: 'MERGED', label: 'Merged Feed' },
+                { id: 'LIVE', label: 'Live Yahoo' },
+                { id: 'SIMULATOR', label: 'Simulator' },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setFeedMode(m.id)}
+                  style={{
+                    border: 'none',
+                    padding: '6px 12px',
+                    borderRadius: 6,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    background: feedMode === m.id ? '#2563eb' : 'transparent',
+                    color: feedMode === m.id ? '#ffffff' : '#475569',
+                  }}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <div className="market-ticker-row">
             {displayedStocks.map((s) => {
               const chg = Number(s.change || 0);
+              const isSim = s.source === 'SIMULATED';
               return (
                 <div key={s.symbol} className="market-ticker-card">
-                  <div className="tc-symbol">{s.symbol}</div>
+                  <div className="tc-symbol">
+                    {s.symbol}
+                    <span
+                      style={{
+                        marginLeft: 6,
+                        fontSize: 10,
+                        padding: '2px 5px',
+                        borderRadius: 4,
+                        background: isSim ? '#fef3c7' : '#dcfce7',
+                        color: isSim ? '#92400e' : '#166534',
+                        fontWeight: 600,
+                      }}
+                    >
+                      {isSim ? 'SIM' : 'LIVE'}
+                    </span>
+                  </div>
                   <div className="tc-company">{s.company}</div>
                   <div className="tc-price">{fmt(s.price)}</div>
+                  {s.source === 'SIMULATED' && s.livePrice != null && (
+                    <div style={{ fontSize: 11, color: '#6b7280', marginTop: 2 }}>
+                      Yahoo: {fmt(s.livePrice)}
+                    </div>
+                  )}
                   <div className={chg >= 0 ? 'tc-up' : 'tc-down'}>
                     {chg >= 0 ? '+' : ''}{chg.toFixed(2)}%
                   </div>

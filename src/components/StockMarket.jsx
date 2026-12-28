@@ -5,6 +5,8 @@ import Pagination from './Pagination';
 import { API_BASE, getAuthHeaders, subscribeToPriceStream } from '../utils/marketFeed';
 import { showSuccessAlert, showErrorAlert } from '../utils/alert';
 
+const SIMULATOR_API = import.meta.env.VITE_SIMULATOR_API_URL || 'http://10.7.7.106:8084';
+
 const fmt = (val) => {
   if (val == null || isNaN(val)) return '₹0.00';
   return '₹' + Number(val).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -13,6 +15,7 @@ const fmt = (val) => {
 const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [stocks, setStocks] = useState([]);
+  const [simPrices, setSimPrices] = useState({});
   const [loadingStocks, setLoadingStocks] = useState(true);
   const [isLiveFeed, setIsLiveFeed] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -36,7 +39,22 @@ const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
 
     const loadStocks = async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/stocks/prices`, { signal: controller.signal });
+        const [res, simRes] = await Promise.all([
+          fetch(`${API_BASE}/api/stocks/prices`, { signal: controller.signal }),
+          fetch(`${SIMULATOR_API}/api/simulator/prices`, { signal: controller.signal }).catch(() => null),
+        ]);
+        if (simRes?.ok && active) {
+          const simData = await simRes.json().catch(() => null);
+          if (Array.isArray(simData)) {
+            const simMap = {};
+            simData.forEach((s) => {
+              const sym = (s.symbol || s.tickerSymbol || '').toUpperCase();
+              const p = Number(s.price ?? s.currentPrice ?? 0);
+              if (sym && p > 0) simMap[sym] = p;
+            });
+            setSimPrices(simMap);
+          }
+        }
         if (!res.ok || !active) return;
         const data = await res.json();
 
@@ -238,6 +256,7 @@ const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
                     <th>SYMBOL</th>
                     <th>EXCHANGE</th>
                     <th>LAST PRICE</th>
+                    <th>SIMULATOR PRICE</th>
                     <th>CHANGE</th>
                     <th>ACTION</th>
                   </tr>
@@ -245,19 +264,19 @@ const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
                 <tbody>
                   {loadingStocks ? (
                     <tr>
-                      <td colSpan={6} style={{ textAlign: 'center', padding: '32px 12px', color: '#94a3b8' }}>
+                      <td colSpan={7} style={{ textAlign: 'center', padding: '32px 12px', color: '#94a3b8' }}>
                         Loading stocks from database...
                       </td>
                     </tr>
                   ) : stocks.length === 0 ? (
                     <tr>
-                      <td colSpan={6} style={{ textAlign: 'center', padding: '32px 12px', color: '#94a3b8' }}>
+                      <td colSpan={7} style={{ textAlign: 'center', padding: '32px 12px', color: '#94a3b8' }}>
                         No data available.
                       </td>
                     </tr>
                   ) : filteredStocks.length === 0 ? (
                     <tr>
-                      <td colSpan={6} style={{ textAlign: 'center', padding: '32px 12px', color: '#94a3b8' }}>
+                      <td colSpan={7} style={{ textAlign: 'center', padding: '32px 12px', color: '#94a3b8' }}>
                         No stocks match "{searchQuery}".
                       </td>
                     </tr>
@@ -270,6 +289,11 @@ const StockMarket = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
                           <td className="stock-market-symbol">{stock.symbol}</td>
                           <td className="stock-market-exchange">{stock.exchange || 'NSE'}</td>
                           <td className="stock-market-price">{fmt(stock.price)}</td>
+                          <td className="stock-market-price" style={{ color: '#2563eb', fontWeight: 700 }}>
+                            {simPrices[(stock.symbol || '').toUpperCase()] != null
+                              ? fmt(simPrices[(stock.symbol || '').toUpperCase()])
+                              : '—'}
+                          </td>
                           <td className={chg >= 0 ? 'gain-text' : 'loss-text'}>
                             {chg >= 0 ? '+' : ''}{chg.toFixed(2)}%
                           </td>

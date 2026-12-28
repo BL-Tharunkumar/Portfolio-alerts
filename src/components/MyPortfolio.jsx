@@ -6,6 +6,8 @@ import Pagination from './Pagination';
 import { API_BASE, subscribeToPriceStream, uploadPortfolioExcel } from '../utils/marketFeed';
 import { showSuccessAlert, showErrorAlert, showWarningAlert } from '../utils/alert';
 
+const SIMULATOR_API = import.meta.env.VITE_SIMULATOR_API_URL || 'http://10.7.7.106:8084';
+
 
 const fmt = (val) => {
   if (val == null || isNaN(val)) return '₹0.00';
@@ -49,6 +51,34 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
   const [selectedIds, setSelectedIds] = useState([]);
   const [deletingSelected, setDeletingSelected] = useState(false);
   const [isLiveFeed, setIsLiveFeed] = useState(false);
+  const [simPrices, setSimPrices] = useState({});
+
+  useEffect(() => {
+    let active = true;
+    const fetchSimPrices = async () => {
+      try {
+        const res = await fetch(`${SIMULATOR_API}/api/simulator/prices`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active || !Array.isArray(data)) return;
+        const map = {};
+        data.forEach((item) => {
+          const sym = (item.symbol || item.tickerSymbol || '').toUpperCase();
+          const price = Number(item.price ?? item.currentPrice);
+          if (sym && !isNaN(price)) map[sym] = price;
+        });
+        setSimPrices(map);
+      } catch {
+        // ignore simulator fetch errors
+      }
+    };
+    fetchSimPrices();
+    const timer = setInterval(fetchSimPrices, 5000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
 
   const q = searchQuery.trim().toLowerCase();
   const filteredHoldings = q
@@ -510,6 +540,7 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
                   <th>QUANTITY</th>
                   <th>AVG. BUY PRICE</th>
                   <th>LIVE PRICE</th>
+                  <th>SIMULATOR PRICE</th>
                   <th>MARKET VALUE</th>
                   <th>GAIN / LOSS</th>
                   <th>ACTIONS</th>
@@ -518,7 +549,7 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
               <tbody>
                 {holdings.length === 0 ? (
                   <tr>
-                    <td colSpan="9" className="empty-state">
+                    <td colSpan="10" className="empty-state">
                       No stocks added yet.{' '}
                       <button className="view-all-btn" onClick={openAdd}>
                         + Add your first stock
@@ -527,7 +558,7 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
                   </tr>
                 ) : filteredHoldings.length === 0 ? (
                   <tr>
-                    <td colSpan="9" className="empty-state">
+                    <td colSpan="10" className="empty-state">
                       No holdings match "{searchQuery}".
                     </td>
                   </tr>
@@ -536,6 +567,7 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
                     const invested = h.quantity * h.buyPrice;
                     const current = h.quantity * h.livePrice;
                     const gl = current - invested;
+                    const simPrice = simPrices[(h.ticker || '').toUpperCase()];
                     return (
                       <tr key={h.id}>
                         <td>
@@ -557,6 +589,9 @@ const MyPortfolio = ({ userName, userEmail, onLogout, holdings, setHoldings }) =
                         <td>{h.quantity}</td>
                         <td className="price-text">{fmt(h.buyPrice)}</td>
                         <td>{fmt(h.livePrice)}</td>
+                        <td style={{ fontWeight: 600, color: '#2563eb' }}>
+                          {simPrice != null ? fmt(simPrice) : '—'}
+                        </td>
                         <td style={{ fontWeight: 700 }}>{fmt(current)}</td>
                         <td className={gl >= 0 ? 'gain-text' : 'loss-text'}>{fmt(gl)}</td>
                         <td style={{ whiteSpace: 'nowrap' }}>
