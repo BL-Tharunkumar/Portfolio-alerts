@@ -6,9 +6,13 @@ import { getAuthHeaders } from '../utils/marketFeed';
 const HOST = '10.7.7.106';
 const HOST1 = '10.7.7.216';
 // Simulator service base URL (port 8084)
-const SIM_API_BASE = import.meta.env.VITE_SIMULATOR_API_BASE_URL || `http://${HOST}:8084`;
+// const SIM_API_BASE = import.meta.env.VITE_SIMULATOR_API_BASE_URL || `http://${HOST}:8084`;
+// // User service base URL (port 8082)
+// const USER_API_BASE = import.meta.env.VITE_USER_API_BASE_URL || `http://${HOST}:8082`;
+
+const SIM_API_BASE = import.meta.env.VITE_SIMULATOR_API_BASE_URL;
 // User service base URL (port 8082)
-const USER_API_BASE = import.meta.env.VITE_USER_API_BASE_URL || `http://${HOST}:8082`;
+const USER_API_BASE = import.meta.env.VITE_USER_API_BASE_URL;
 
 const SCENARIO_OPTIONS = [
   'NORMAL',
