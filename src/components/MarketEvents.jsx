@@ -16,7 +16,8 @@ import {
 } from '../utils/marketEvents';
 import { showSuccessAlert, showErrorAlert } from '../utils/alert';
 
-const SIMULATOR_API = import.meta.env.VITE_SIMULATOR_API_URL || 'http://10.7.7.106:8084';
+const SIMULATOR_API =
+  import.meta.env.VITE_SIMULATOR_API_BASE_URL || import.meta.env.VITE_SIMULATOR_API_URL || '';
 
 const CategoryIcon = ({ category }) => {
   if (category === 'VOLUME_SPIKE') {

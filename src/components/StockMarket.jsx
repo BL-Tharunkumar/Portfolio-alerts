@@ -5,7 +5,8 @@ import Pagination from './Pagination';
 import { API_BASE, getAuthHeaders, subscribeToPriceStream } from '../utils/marketFeed';
 import { showSuccessAlert, showErrorAlert } from '../utils/alert';
 
-const SIMULATOR_API = import.meta.env.VITE_SIMULATOR_API_URL || 'http://10.7.7.106:8084';
+const SIMULATOR_API =
+  import.meta.env.VITE_SIMULATOR_API_BASE_URL || import.meta.env.VITE_SIMULATOR_API_URL || '';
 
 const fmt = (val) => {
   if (val == null || isNaN(val)) return '₹0.00';

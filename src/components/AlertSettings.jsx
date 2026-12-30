@@ -4,8 +4,7 @@ import Topbar from './Topbar';
 import { API_BASE, getAuthHeaders, subscribeToPriceStream } from '../utils/marketFeed';
 import { showSuccessAlert, showWarningAlert, showErrorAlert } from '../utils/alert';
 
-const ALERTS_API_URL =
-  import.meta.env.VITE_ALERTS_API_URL2 || 'http://10.7.7.106:8085';
+const ALERTS_API_URL = import.meta.env.VITE_ALERTS_API_URL2 || '';
 
 const AlertSettings = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => {
   const [selectedSymbol, setSelectedSymbol] = useState('');

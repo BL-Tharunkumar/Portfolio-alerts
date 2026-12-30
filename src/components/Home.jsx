@@ -82,7 +82,8 @@ const Home = ({ userName, userEmail, onLogout, holdings = [], setHoldings }) => 
     let active = true;
     const controller = new AbortController();
 
-    const SIM_API_BASE = 'http://10.7.7.106:8084';
+    const SIM_API_BASE =
+      import.meta.env.VITE_SIMULATOR_API_BASE_URL || import.meta.env.VITE_SIMULATOR_API_URL || '';
 
     const loadDashboard = async () => {
       try {

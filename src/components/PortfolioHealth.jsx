@@ -4,7 +4,8 @@ import Topbar from './Topbar';
 import { API_BASE, getAuthHeaders } from '../utils/marketFeed';
 import { resolveUserId } from '../utils/alertHistory';
 
-const SIMULATOR_API = import.meta.env.VITE_SIMULATOR_API_URL || 'http://10.7.7.106:8084';
+const SIMULATOR_API =
+  import.meta.env.VITE_SIMULATOR_API_BASE_URL || import.meta.env.VITE_SIMULATOR_API_URL || '';
 
 const formatCurrency = (val) => {
   const num = Number(val ?? 0);

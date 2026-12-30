@@ -150,7 +150,7 @@
 import { getAuthHeaders } from './marketFeed';
 
 export const ALERTS_API_URL =
-  import.meta.env.VITE_ALERTS_API_URL2 || 'http://10.7.21.93:8085';
+  import.meta.env.VITE_ALERTS_API_URL2 || '';
 
 /**
  * Resolves userId from prop, localStorage, or JWT payload (`email` / `sub`).
